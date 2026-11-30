@@ -60,6 +60,22 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
         suppressHydrationWarning
       >
+        <head>
+          {/*
+            Umami: page views only, no user content/names/search terms
+            sent. A plain native <script> in a literal <head> element —
+            Next.js merges this into the document's <head> on every
+            page — rather than next/script, whose App Router strategies
+            inject via a client-side `__next_s` bootstrap instead of a
+            literal tag in the server-rendered HTML.
+          */}
+          <script
+            defer
+            src="https://cloud.umami.is/script.js"
+            data-website-id="1d35ea48-555f-4cbd-9ba6-283cf74f6d01"
+            data-domains="turkish-health-network-uk.vercel.app"
+          />
+        </head>
         <body className="bg-background text-foreground flex min-h-full flex-col">
           {/*
             Theme is class-based (`.dark`) rather than driven purely by the
