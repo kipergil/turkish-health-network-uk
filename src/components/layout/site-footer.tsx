@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Coffee, HeartPulse, Info } from "lucide-react";
+import { Coffee, HeartPulse, Info, MessageCircle } from "lucide-react";
 import {
   PROVIDER_NAV_ITEMS,
   ORGANIZATION_NAV_ITEMS,
@@ -53,6 +53,14 @@ export function SiteFooter() {
             <Coffee className="size-4" aria-hidden="true" />
             Support this project on Ko-fi
           </a>
+          <button
+            type="button"
+            data-feedback-open
+            className="text-muted-foreground hover:text-primary mt-2 inline-flex items-center gap-1.5 text-sm font-medium"
+          >
+            <MessageCircle className="size-4" aria-hidden="true" />
+            Send feedback
+          </button>
         </div>
 
         <nav aria-label="Practitioners">
