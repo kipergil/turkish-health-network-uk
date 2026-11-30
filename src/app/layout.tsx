@@ -8,6 +8,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ScrollToTop } from "@/components/layout/scroll-to-top";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { getCurrentLanguage } from "@/lib/i18n/current-language";
 import {
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -48,15 +49,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const language = await getCurrentLanguage();
+
   return (
     <ClerkProvider>
       <html
-        lang="en"
+        lang={language}
         className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
         suppressHydrationWarning
       >
@@ -74,6 +77,25 @@ export default function RootLayout({
             src="https://cloud.umami.is/script.js"
             data-website-id="1d35ea48-555f-4cbd-9ba6-283cf74f6d01"
             data-domains="turkish-health-network-uk.vercel.app"
+          />
+          {/*
+            Feedback widget. Same literal-<head>-script approach as Umami
+            above, not next/script: the App Router's loading strategies
+            (afterInteractive included) inject via a client-side bootstrap
+            rather than a literal tag in the server-rendered HTML, which
+            fails the "appears in the built HTML" check either way.
+            data-trigger="none" hides its own floating button — it would
+            sit on top of the fixed mobile contact bar (see
+            mobile-contact-bar.tsx); the widget is opened instead from a
+            labelled entry in that bar and a footer link on desktop, both
+            via [data-feedback-open], which this script listens for.
+          */}
+          <script
+            defer
+            src="https://kipergil.github.io/feedback/feedback.js?v=1"
+            data-endpoint="https://directus-kips-u25134.vm.elestio.app"
+            data-app="Turkish Health Network UK"
+            data-trigger="none"
           />
         </head>
         <body className="bg-background text-foreground flex min-h-full flex-col">

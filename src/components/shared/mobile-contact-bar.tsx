@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Globe, Mail, MapPin, Navigation, Phone } from "lucide-react";
+import { Globe, Mail, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
 import { getCurrentLanguage } from "@/lib/i18n/current-language";
 import { t, type MessageKey } from "@/lib/i18n/messages";
 import { googleMapsDirectionsUrl, googleMapsPlaceUrl } from "@/lib/geo";
@@ -94,6 +94,14 @@ export async function MobileContactBar({
           external={false}
         />
       ) : null}
+      <button
+        type="button"
+        data-feedback-open
+        className="flex flex-1 flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium"
+      >
+        <MessageCircle className="size-5" aria-hidden="true" />
+        {label("feedback_cta")}
+      </button>
     </div>
   );
 }
