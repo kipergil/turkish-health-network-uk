@@ -4,14 +4,14 @@ import { KOFI_URL, SITE_NAME } from "@/lib/constants/site";
 
 /**
  * Eye-catching, deliberately distinct from the muted card style used
- * elsewhere on the page (gradient background, Ko-fi's own red) so it reads
- * as a genuine ask rather than blending into the rest of the chrome.
+ * elsewhere on the page (Ko-fi's own red, flat — not a gradient wash — so
+ * it reads as a genuine ask rather than blending into the rest of the chrome).
  */
 export function KofiSupportBanner() {
   return (
     <section
       aria-labelledby="support-heading"
-      className="border-border border-t bg-gradient-to-br from-[#FF5E5B]/15 via-[#FF5E5B]/5 to-transparent"
+      className="border-border bg-[#FF5E5B]/[0.07] border-t"
     >
       <div className="mx-auto max-w-2xl px-4 py-14 text-center sm:px-6 sm:py-16">
         <span className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-[#FF5E5B]/30 bg-[#FF5E5B]/10 px-3 py-1 text-xs font-medium text-[#FF5E5B]">

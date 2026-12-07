@@ -179,9 +179,25 @@ export function SiteFooter() {
               </p>
             </div>
           </div>
-          <p className="text-muted-foreground text-xs">
-            © {year} {SITE_NAME}. Community-maintained, open-source directory.
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-muted-foreground text-xs">
+              © {year} {SITE_NAME}. Community-maintained, open-source directory.
+            </p>
+            <div className="flex items-center gap-4 text-xs">
+              <Link
+                href="/privacy"
+                className="text-muted-foreground hover:text-primary"
+              >
+                Privacy Policy
+              </Link>
+              <Link
+                href="/terms"
+                className="text-muted-foreground hover:text-primary"
+              >
+                Terms of Use
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </footer>

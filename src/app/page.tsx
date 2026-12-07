@@ -195,23 +195,25 @@ export default async function HomePage() {
         aria-labelledby="explore-heading"
         className="border-border bg-muted/40 border-t"
       >
-        <div className="mx-auto grid max-w-6xl gap-4 px-4 py-14 sm:grid-cols-2 sm:px-6 sm:py-16 lg:grid-cols-3">
+        <div className="mx-auto grid max-w-6xl gap-4 px-4 py-14 sm:grid-cols-2 sm:px-6 sm:py-16">
           <Link
             href="/map"
-            className="group border-border bg-card hover:border-primary/40 focus-visible:ring-ring/50 flex flex-col justify-between rounded-xl border p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-3 focus-visible:outline-none"
+            className="group border-border bg-card bg-hero-pattern hover:border-primary/40 focus-visible:ring-ring/50 flex flex-col justify-between gap-4 rounded-xl border p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-3 focus-visible:outline-none sm:col-span-2 sm:flex-row sm:items-center sm:p-8"
           >
-            <div>
-              <span className="bg-primary/10 text-primary inline-flex size-11 items-center justify-center rounded-lg">
-                <MapPinned className="size-5.5" aria-hidden="true" />
+            <div className="flex items-start gap-4">
+              <span className="bg-primary/10 text-primary inline-flex size-12 shrink-0 items-center justify-center rounded-lg">
+                <MapPinned className="size-6" aria-hidden="true" />
               </span>
-              <h2 id="explore-heading" className="mt-3 text-lg font-semibold">
-                Explore the map
-              </h2>
-              <p className="text-muted-foreground mt-1 text-sm">
-                See every provider and organization plotted across the UK.
-              </p>
+              <div>
+                <h2 id="explore-heading" className="text-xl font-semibold">
+                  Explore the map
+                </h2>
+                <p className="text-muted-foreground mt-1 text-sm">
+                  See every provider and organization plotted across the UK.
+                </p>
+              </div>
             </div>
-            <span className="text-primary mt-4 inline-flex items-center gap-1 text-sm font-medium">
+            <span className="text-primary inline-flex shrink-0 items-center gap-1 text-sm font-medium">
               Open map{" "}
               <ArrowRight
                 className="size-4 transition-transform group-hover:translate-x-0.5"
