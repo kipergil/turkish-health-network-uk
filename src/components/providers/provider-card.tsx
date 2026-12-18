@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Navigation, Phone } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -35,7 +36,6 @@ export async function ProviderCard({
 
   return (
     <Card className="hover:border-primary/30 relative h-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-      <LanguageIndicator languages={provider.languagesSpoken} />
       <CardHeader className="flex-row items-start gap-3 space-y-0">
         <Avatar className="size-12 shrink-0">
           {provider.photoUrl ? (
@@ -59,7 +59,9 @@ export async function ProviderCard({
           </div>
           <p className="text-muted-foreground text-sm">
             {PROVIDER_CATEGORY_LABELS[provider.category]}
-            {primaryOrganization ? ` · ${primaryOrganization.address.city}` : ""}
+            {primaryOrganization
+              ? ` · ${primaryOrganization.address.city}`
+              : ""}
           </p>
         </div>
       </CardHeader>
@@ -77,13 +79,16 @@ export async function ProviderCard({
         <div className="flex flex-wrap items-center gap-1.5">
           <NhsStatusBadge status={provider.nhsStatus} language={language} />
         </div>
-        {provider.contact.phone || primaryOrganization ? (
-          <div className="relative z-10 flex items-center gap-3 border-t pt-3 text-sm">
+        {provider.contact.phone ||
+        primaryOrganization ||
+        provider.languagesSpoken.length > 0 ? (
+          <div className="relative z-10 flex flex-wrap items-center gap-2 border-t pt-3">
             {provider.contact.phone ? (
               <a
                 href={`tel:${provider.contact.phone}`}
-                className="text-primary font-medium hover:underline"
+                className="text-primary border-primary/30 hover:bg-primary/10 focus-visible:ring-ring/50 inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium focus-visible:ring-3 focus-visible:outline-none"
               >
+                <Phone className="size-4" aria-hidden="true" />
                 {t("contact_call", language)}
               </a>
             ) : null}
@@ -92,11 +97,16 @@ export async function ProviderCard({
                 href={googleMapsDirectionsUrl(primaryOrganization.geo)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-primary font-medium hover:underline"
+                className="text-primary border-primary/30 hover:bg-primary/10 focus-visible:ring-ring/50 inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium focus-visible:ring-3 focus-visible:outline-none"
               >
+                <Navigation className="size-4" aria-hidden="true" />
                 {t("contact_directions", language)}
               </a>
             ) : null}
+            <LanguageIndicator
+              languages={provider.languagesSpoken}
+              className="static ml-auto"
+            />
           </div>
         ) : null}
       </CardContent>

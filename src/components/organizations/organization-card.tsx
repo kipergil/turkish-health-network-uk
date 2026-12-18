@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Building2 } from "lucide-react";
+import { Building2, Navigation, Phone } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { LanguageIndicator } from "@/components/shared/language-indicator";
@@ -30,7 +30,6 @@ export async function OrganizationCard({
 
   return (
     <Card className="hover:border-primary/30 relative h-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-      <LanguageIndicator languages={organization.languagesSpoken} />
       <CardHeader className="flex-row items-start gap-3 space-y-0">
         <Avatar className="size-12 shrink-0">
           {organization.images[0] ? (
@@ -72,12 +71,13 @@ export async function OrganizationCard({
             language={language}
           />
         </div>
-        <div className="relative z-10 flex items-center gap-3 border-t pt-3 text-sm">
+        <div className="relative z-10 flex flex-wrap items-center gap-2 border-t pt-3">
           {organization.contact.phone ? (
             <a
               href={`tel:${organization.contact.phone}`}
-              className="text-primary font-medium hover:underline"
+              className="text-primary border-primary/30 hover:bg-primary/10 focus-visible:ring-ring/50 inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium focus-visible:ring-3 focus-visible:outline-none"
             >
+              <Phone className="size-4" aria-hidden="true" />
               {t("contact_call", language)}
             </a>
           ) : null}
@@ -85,10 +85,15 @@ export async function OrganizationCard({
             href={googleMapsDirectionsUrl(organization.geo)}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary font-medium hover:underline"
+            className="text-primary border-primary/30 hover:bg-primary/10 focus-visible:ring-ring/50 inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium focus-visible:ring-3 focus-visible:outline-none"
           >
+            <Navigation className="size-4" aria-hidden="true" />
             {t("contact_directions", language)}
           </a>
+          <LanguageIndicator
+            languages={organization.languagesSpoken}
+            className="static ml-auto"
+          />
         </div>
       </CardContent>
     </Card>

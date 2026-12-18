@@ -1,3 +1,4 @@
+import { getCurrentLanguage } from "@/lib/i18n/current-language";
 import { DirectoryFilters } from "@/components/filters/directory-filters";
 import { FiltersDisclosure } from "@/components/filters/filters-disclosure";
 import { OrganizationCard } from "@/components/organizations/organization-card";
@@ -64,6 +65,8 @@ export async function OrganizationTypeView({
 
   const pluralLabel = ORGANIZATION_TYPE_PLURAL_LABELS[type];
 
+  const language = await getCurrentLanguage();
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <PageBreadcrumbs items={[{ label: pluralLabel }]} />
@@ -76,8 +79,9 @@ export async function OrganizationTypeView({
       </p>
 
       <div className="mt-6">
-        <FiltersDisclosure>
+        <FiltersDisclosure language={language}>
           <DirectoryFilters
+            language={language}
             insuranceOptions={insurances.map((i) => ({
               slug: i.slug,
               name: i.name,

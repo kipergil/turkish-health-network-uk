@@ -14,9 +14,10 @@ const LANGUAGE_FLAGS: Record<LanguageCode, string> = {
 };
 
 /**
- * Small flag-emoji row anchored to a card's bottom-right corner — replaces
- * the per-language text badges, which crowded the card body once an entry
- * spoke more than one or two languages.
+ * Compact language row anchored to a card's bottom-right corner by default.
+ * Each language shows a flag plus a short visible code (TR · EN) so it reads
+ * on touch devices without hover; a full-name list is kept for screen readers.
+ * Pass `className="static"` to flow it inline (e.g. inside an action row).
  */
 export function LanguageIndicator({
   languages,
@@ -32,13 +33,19 @@ export function LanguageIndicator({
   return (
     <div
       className={cn(
-        "absolute right-3 bottom-3 flex items-center gap-0.5 text-sm leading-none",
+        "text-muted-foreground absolute right-3 bottom-3 flex flex-wrap items-center justify-end gap-x-1.5 text-xs leading-none",
         className,
       )}
       title={label}
     >
-      <span aria-hidden="true">
-        {languages.map((code) => LANGUAGE_FLAGS[code]).join(" ")}
+      <span aria-hidden="true" className="flex flex-wrap items-center gap-x-1.5">
+        {languages.map((code, index) => (
+          <span key={code} className="inline-flex items-center gap-1">
+            {index > 0 ? <span className="opacity-50">·</span> : null}
+            <span className="text-sm">{LANGUAGE_FLAGS[code]}</span>
+            <span className="font-medium tracking-wide uppercase">{code}</span>
+          </span>
+        ))}
       </span>
       <span className="sr-only">Speaks {label}</span>
     </div>

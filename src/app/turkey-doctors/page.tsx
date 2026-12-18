@@ -1,3 +1,4 @@
+import { getCurrentLanguage } from "@/lib/i18n/current-language";
 import type { Metadata } from "next";
 import { TriangleAlert } from "lucide-react";
 import { FiltersDisclosure } from "@/components/filters/filters-disclosure";
@@ -47,6 +48,8 @@ export default async function TurkeyDoctorsPage({
   const filters = parseTurkeyReferralFilters(resolvedSearchParams);
   const filtered = filterTurkeyReferrals(referrals, filters);
 
+  const language = await getCurrentLanguage();
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <PageBreadcrumbs items={[{ label: "Recommended in Turkey" }]} />
@@ -78,8 +81,9 @@ export default async function TurkeyDoctorsPage({
       </div>
 
       <div className="mt-6">
-        <FiltersDisclosure>
+        <FiltersDisclosure language={language}>
           <TurkeyReferralFilters
+            language={language}
             specialityOptions={specialityOptions}
             cityOptions={cityOptions}
           />

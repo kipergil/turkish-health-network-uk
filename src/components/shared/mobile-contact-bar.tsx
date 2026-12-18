@@ -21,7 +21,7 @@ function BarAction({
       href={href}
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
-      className="flex flex-1 flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium"
+      className="flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-center text-xs leading-tight font-medium"
     >
       <Icon className="size-5" aria-hidden="true" />
       {label}
@@ -54,12 +54,12 @@ export async function MobileContactBar({
     <div
       role="navigation"
       aria-label={label("contact_actions")}
-      className="border-border bg-card divide-border fixed inset-x-0 bottom-0 z-40 flex divide-x border-t shadow-[0_-4px_16px_rgba(0,0,0,0.08)] md:hidden"
+      className="border-border bg-card divide-border fixed inset-x-0 bottom-0 z-40 flex divide-x border-t pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_color-mix(in_oklab,var(--foreground)_10%,transparent)] md:hidden"
     >
       {contact.phone ? (
         <a
           href={`tel:${contact.phone}`}
-          className="bg-primary text-primary-foreground flex flex-[1.3] flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-semibold"
+          className="bg-primary text-primary-foreground flex min-h-11 min-w-0 flex-[1.3] flex-col items-center justify-center gap-1 px-1 py-2 text-center text-xs leading-tight font-semibold"
         >
           <Phone className="size-5" aria-hidden="true" />
           {label("contact_call")}
@@ -97,9 +97,9 @@ export async function MobileContactBar({
       <button
         type="button"
         data-feedback-open
-        className="flex flex-1 flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium"
+        className="text-muted-foreground flex min-h-11 min-w-0 flex-[0.75] flex-col items-center justify-center gap-1 px-1 py-2 text-center text-xs leading-tight font-normal"
       >
-        <MessageCircle className="size-5" aria-hidden="true" />
+        <MessageCircle className="size-4" aria-hidden="true" />
         {label("feedback_cta")}
       </button>
     </div>

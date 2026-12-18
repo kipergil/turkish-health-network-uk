@@ -1,3 +1,4 @@
+import { getCurrentLanguage } from "@/lib/i18n/current-language";
 import type { Metadata } from "next";
 import { DirectoryFilters } from "@/components/filters/directory-filters";
 import { FiltersDisclosure } from "@/components/filters/filters-disclosure";
@@ -73,6 +74,8 @@ export default async function GynaecologistsPage({
       geo: entry.geo,
     }));
 
+  const language = await getCurrentLanguage();
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <PageBreadcrumbs items={[{ label: "Gynaecologists" }]} />
@@ -84,8 +87,9 @@ export default async function GynaecologistsPage({
       </p>
 
       <div className="mt-6">
-        <FiltersDisclosure>
+        <FiltersDisclosure language={language}>
           <DirectoryFilters
+            language={language}
             specialityOptions={specialities.map((s) => ({
               slug: s.slug,
               name: s.name,
