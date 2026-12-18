@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { Navigation, Phone } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { CardViewLink } from "@/components/shared/card-view-link";
 import { NhsStatusBadge } from "@/components/shared/nhs-status-badge";
 import { RatingSummary } from "@/components/shared/rating-summary";
 import { TurkishSpeakingBadge } from "@/components/shared/turkish-speaking-badge";
@@ -12,9 +11,7 @@ import {
   PROVIDER_CATEGORY_ROUTES,
 } from "@/lib/constants/categories";
 import { getOrganizationsByIds, getReviewSummary } from "@/lib/data";
-import { googleMapsDirectionsUrl } from "@/lib/geo";
 import { getCurrentLanguage } from "@/lib/i18n/current-language";
-import { t } from "@/lib/i18n/messages";
 import { initialsFor } from "@/lib/initials";
 import type { Provider } from "@/lib/schemas/provider";
 import type { Speciality } from "@/lib/schemas/speciality";
@@ -97,40 +94,7 @@ export async function ProviderCard({
         {reviewSummary ? (
           <RatingSummary summary={reviewSummary} language={language} />
         ) : null}
-        {provider.contact.phone || primaryOrganization ? (
-          <div className="relative z-10 flex flex-wrap items-center gap-2 border-t pt-3">
-            {provider.contact.phone ? (
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className="h-9 rounded-full px-3.5 text-sm pointer-coarse:h-11"
-              >
-                <a href={`tel:${provider.contact.phone}`}>
-                  <Phone className="size-4" aria-hidden="true" />
-                  {t("contact_call", language)}
-                </a>
-              </Button>
-            ) : null}
-            {primaryOrganization ? (
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className="h-9 rounded-full px-3.5 text-sm pointer-coarse:h-11"
-              >
-                <a
-                  href={googleMapsDirectionsUrl(primaryOrganization.geo)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Navigation className="size-4" aria-hidden="true" />
-                  {t("contact_directions", language)}
-                </a>
-              </Button>
-            ) : null}
-          </div>
-        ) : null}
+        <CardViewLink href={href} language={language} />
       </CardContent>
     </Card>
   );

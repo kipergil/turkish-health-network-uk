@@ -12,6 +12,7 @@ import { ContactActionGrid } from "@/components/shared/contact-action-grid";
 import { DirectusEditLink } from "@/components/shared/directus-edit-link";
 import { FavoriteButton } from "@/components/shared/favorite-button";
 import { LocationPreview } from "@/components/shared/location-preview";
+import { BackButton } from "@/components/shared/back-button";
 import { PageBreadcrumbs } from "@/components/shared/page-breadcrumbs";
 import {
   ProfileDetails,
@@ -106,6 +107,10 @@ export async function ProviderProfileView({
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <JsonLd data={providerJsonLd(provider, specialities, organizations)} />
+      <BackButton
+        fallbackHref={`/${PROVIDER_CATEGORY_ROUTES[provider.category]}`}
+        language={language}
+      />
       <PageBreadcrumbs
         items={[
           {

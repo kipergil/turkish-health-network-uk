@@ -3,6 +3,7 @@ import { Building2, User } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { TurkishSpeakingBadge } from "@/components/shared/turkish-speaking-badge";
 import { Badge } from "@/components/ui/badge";
+import { CardViewLink } from "@/components/shared/card-view-link";
 import { NhsStatusBadge } from "@/components/shared/nhs-status-badge";
 import { DEFAULT_LANGUAGE, type LanguageCode } from "@/lib/i18n/languages";
 import type { DirectoryEntry } from "@/lib/directory";
@@ -60,6 +61,7 @@ export function DirectoryResultCard({
         <p className="text-foreground/90 line-clamp-2 text-sm">
           {entry.summary}
         </p>
+        <CardViewLink href={entry.href} language={language} />
       </CardContent>
     </Card>
   );

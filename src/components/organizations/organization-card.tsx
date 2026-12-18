@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { Building2, Navigation, Phone } from "lucide-react";
+import { Building2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { CardViewLink } from "@/components/shared/card-view-link";
 import { NhsStatusBadge } from "@/components/shared/nhs-status-badge";
-import { OpenStatusIndicator } from "@/components/shared/open-status-indicator";
 import { RatingSummary } from "@/components/shared/rating-summary";
 import { TurkishSpeakingBadge } from "@/components/shared/turkish-speaking-badge";
 import {
@@ -12,9 +11,7 @@ import {
   ORGANIZATION_TYPE_ROUTES,
 } from "@/lib/constants/categories";
 import { getReviewSummary } from "@/lib/data";
-import { googleMapsDirectionsUrl } from "@/lib/geo";
 import { getCurrentLanguage } from "@/lib/i18n/current-language";
-import { t } from "@/lib/i18n/messages";
 import type { Organization } from "@/lib/schemas/organization";
 
 export async function OrganizationCard({
@@ -64,10 +61,6 @@ export async function OrganizationCard({
           {organization.turkishSpeakingStaff ? (
             <TurkishSpeakingBadge language={language} />
           ) : null}
-          <OpenStatusIndicator
-            openingHours={organization.openingHours}
-            language={language}
-          />
         </div>
         {reviewSummary ? (
           <RatingSummary summary={reviewSummary} language={language} />
@@ -75,36 +68,7 @@ export async function OrganizationCard({
         <p className="text-foreground/90 line-clamp-2 text-sm">
           {organization.description}
         </p>
-        <div className="relative z-10 flex flex-wrap items-center gap-2 border-t pt-3">
-          {organization.contact.phone ? (
-            <Button
-              asChild
-              variant="outline"
-              size="sm"
-              className="h-9 rounded-full px-3.5 text-sm pointer-coarse:h-11"
-            >
-              <a href={`tel:${organization.contact.phone}`}>
-                <Phone className="size-4" aria-hidden="true" />
-                {t("contact_call", language)}
-              </a>
-            </Button>
-          ) : null}
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="h-9 rounded-full px-3.5 text-sm pointer-coarse:h-11"
-          >
-            <a
-              href={googleMapsDirectionsUrl(organization.geo)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Navigation className="size-4" aria-hidden="true" />
-              {t("contact_directions", language)}
-            </a>
-          </Button>
-        </div>
+        <CardViewLink href={href} language={language} />
       </CardContent>
     </Card>
   );
