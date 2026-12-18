@@ -21,6 +21,9 @@ import {
 } from "@/components/shared/profile-header";
 import { ProfilePhoto } from "@/components/shared/profile-photo";
 import { ShareButton } from "@/components/shared/share-button";
+import { SITE_URL } from "@/lib/constants/site";
+import { t } from "@/lib/i18n/messages";
+import { buildShareData } from "@/lib/share";
 import { OrganizationCard } from "@/components/organizations/organization-card";
 import { ReviewForm } from "@/components/reviews/review-form";
 import { ReviewList } from "@/components/reviews/review-list";
@@ -156,7 +159,21 @@ export async function ProviderProfileView({
               language={language}
             />
             <ShareButton
-              title={`${provider.title} ${provider.name}`}
+              data={buildShareData({
+                title: `${provider.title} ${provider.name}`,
+                subtitleParts: [
+                  PROVIDER_CATEGORY_LABELS[provider.category],
+                  specialities.map((s) => s.name).join(", "),
+                  t(`nhs_status_${provider.nhsStatus}`, language),
+                ],
+                placeName: primaryOrganization?.name,
+                address: primaryOrganization?.address,
+                contact: provider.contact,
+                fallbackContact: primaryOrganization?.contact,
+                path: profilePath,
+                siteUrl: SITE_URL,
+                imageUrl: provider.photoUrl,
+              })}
               language={language}
             />
             <ChangeRequestDialog
