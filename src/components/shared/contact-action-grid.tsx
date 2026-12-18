@@ -1,5 +1,14 @@
 import type { LucideIcon } from "lucide-react";
-import { AtSign, Globe, Mail, MapPin, Navigation, Phone, Search } from "lucide-react";
+import {
+  AtSign,
+  Globe,
+  Mail,
+  MapPin,
+  Navigation,
+  Phone,
+  Search,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { getCurrentLanguage } from "@/lib/i18n/current-language";
 import { t, type MessageKey } from "@/lib/i18n/messages";
 import { googleMapsDirectionsUrl, googleMapsPlaceUrl } from "@/lib/geo";
@@ -18,15 +27,20 @@ function ActionTile({
   external?: boolean;
 }) {
   return (
-    <a
-      href={href}
-      target={external ? "_blank" : undefined}
-      rel={external ? "noopener noreferrer" : undefined}
-      className="border-border bg-card hover:border-primary/40 hover:bg-accent flex aspect-square flex-col items-center justify-center gap-1.5 rounded-lg border p-2 text-center transition-colors"
+    <Button
+      variant="outline"
+      asChild
+      className="hover:border-primary/40 aspect-square h-auto w-full flex-col gap-1.5 p-2 text-center whitespace-normal pointer-coarse:h-auto"
     >
-      <Icon className="size-5" aria-hidden="true" />
-      <span className="text-xs leading-tight font-medium">{label}</span>
-    </a>
+      <a
+        href={href}
+        target={external ? "_blank" : undefined}
+        rel={external ? "noopener noreferrer" : undefined}
+      >
+        <Icon className="size-5" aria-hidden="true" />
+        <span className="text-xs leading-tight font-medium">{label}</span>
+      </a>
+    </Button>
   );
 }
 

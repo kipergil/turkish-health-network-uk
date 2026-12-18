@@ -56,7 +56,7 @@ export function FavoriteButton({
       onClick={handleClick}
       disabled={isPending}
       aria-pressed={favorited}
-      className="gap-1.5"
+      className="h-9 gap-1.5 text-sm"
     >
       {isPending ? (
         <Loader2 className="size-4 animate-spin" aria-hidden="true" />

@@ -111,7 +111,7 @@ export default async function TurkeyDoctorsPage({
             >
               <h2
                 id={`turkey-${kind}-heading`}
-                className="text-lg font-semibold"
+                className="text-xl font-semibold sm:text-2xl"
               >
                 {TURKEY_REFERRAL_KIND_PLURAL_LABELS[kind]}
               </h2>

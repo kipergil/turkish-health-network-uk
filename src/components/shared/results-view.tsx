@@ -22,17 +22,17 @@ export function ResultsView({
 }) {
   return (
     <Tabs defaultValue="list">
-      <TabsList>
+      <TabsList className="group-data-horizontal/tabs:h-10">
         <TabsTrigger
           value="list"
-          className="text-muted-foreground data-active:text-foreground gap-1.5"
+          className="text-muted-foreground data-active:text-foreground gap-1.5 px-4"
         >
           <List className="size-4" aria-hidden="true" />
           List
         </TabsTrigger>
         <TabsTrigger
           value="map"
-          className="text-muted-foreground data-active:text-foreground gap-1.5"
+          className="text-muted-foreground data-active:text-foreground gap-1.5 px-4"
         >
           <MapIcon className="size-4" aria-hidden="true" />
           Map
@@ -52,7 +52,7 @@ export function ResultsView({
         ) : (
           <>
             {mapEntries.length < totalCount && (
-              <p className="text-muted-foreground mb-2 text-xs">
+              <p className="text-muted-foreground mb-2 text-sm">
                 Showing {mapEntries.length} of {totalCount} results with a known
                 location.
               </p>

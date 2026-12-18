@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import type { Insurance } from "@/lib/schemas/insurance";
 
@@ -21,7 +20,7 @@ export function InsuranceCard({ insurance }: { insurance: Insurance }) {
           />
         </div>
         <div className="min-w-0">
-          <h3 className="truncate leading-tight font-semibold">
+          <h3 className="truncate text-base leading-snug font-semibold">
             <Link
               href={`/insurance/${insurance.slug}`}
               className="focus-visible:ring-ring/50 rounded-sm after:absolute after:inset-0 hover:underline focus-visible:ring-3 focus-visible:outline-none"
@@ -29,13 +28,13 @@ export function InsuranceCard({ insurance }: { insurance: Insurance }) {
               {insurance.name}
             </Link>
           </h3>
-          <Badge variant="outline" className="mt-1">
+          <p className="text-muted-foreground text-sm">
             {INSURANCE_KIND_LABELS[insurance.kind]}
-          </Badge>
+          </p>
         </div>
       </CardHeader>
       <CardContent>
-        <p className="text-muted-foreground line-clamp-2 text-sm">
+        <p className="text-foreground/90 line-clamp-2 text-sm">
           {insurance.description}
         </p>
       </CardContent>

@@ -42,7 +42,7 @@ export function NhsStatusBadge({
   language?: LanguageCode;
 }) {
   return (
-    <Badge className={cn(NHS_STATUS_STYLES[status], className)}>
+    <Badge className={cn("h-6 text-xs", NHS_STATUS_STYLES[status], className)}>
       {t(NHS_STATUS_MESSAGE_KEYS[status], language)}
     </Badge>
   );

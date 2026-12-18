@@ -74,14 +74,17 @@ export default async function MySubmissionsPage() {
         <div className="mt-6 space-y-10">
           {reviews.length > 0 && (
             <section aria-labelledby="my-reviews-heading">
-              <h2 id="my-reviews-heading" className="text-lg font-semibold">
+              <h2
+                id="my-reviews-heading"
+                className="text-xl font-semibold sm:text-2xl"
+              >
                 Reviews
               </h2>
               <div className="mt-4 space-y-3">
                 {reviews.map((review) => (
                   <Card key={review.id}>
                     <CardHeader>
-                      <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-base">
+                      <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-base leading-snug font-semibold">
                         <span>
                           {subjectNameById.get(review.subjectId) ?? "A listing"}
                         </span>
@@ -109,14 +112,17 @@ export default async function MySubmissionsPage() {
 
           {suggestions.length > 0 && (
             <section aria-labelledby="my-suggestions-heading">
-              <h2 id="my-suggestions-heading" className="text-lg font-semibold">
+              <h2
+                id="my-suggestions-heading"
+                className="text-xl font-semibold sm:text-2xl"
+              >
                 Suggested listings
               </h2>
               <div className="mt-4 space-y-3">
                 {suggestions.map((suggestion) => (
                   <Card key={suggestion.id}>
                     <CardHeader>
-                      <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-base">
+                      <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-base leading-snug font-semibold">
                         <span>{suggestion.name}</span>
                         <Badge
                           variant={

@@ -18,7 +18,7 @@ export function VerifiedStamp({
   return (
     <span
       className={cn(
-        "text-status-teal border-status-teal shrink-0 -rotate-3 rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wide uppercase",
+        "text-status-teal border-status-teal shrink-0 -rotate-3 rounded-sm border px-1.5 py-0.5 font-mono text-xs leading-none font-semibold tracking-wide uppercase",
         className,
       )}
     >

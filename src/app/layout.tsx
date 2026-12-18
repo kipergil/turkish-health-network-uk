@@ -65,6 +65,7 @@ export default async function RootLayout({
     <ClerkProvider>
       <html
         lang={language}
+        data-scroll-behavior="smooth"
         className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
         suppressHydrationWarning
       >
@@ -89,11 +90,10 @@ export default async function RootLayout({
             (afterInteractive included) inject via a client-side bootstrap
             rather than a literal tag in the server-rendered HTML, which
             fails the "appears in the built HTML" check either way.
-            data-trigger="none" hides its own floating button — it would
-            sit on top of the fixed mobile contact bar (see
-            mobile-contact-bar.tsx); the widget is opened instead from a
-            labelled entry in that bar and a footer link on desktop, both
-            via [data-feedback-open], which this script listens for.
+            data-trigger="none" hides its own floating button (no fixed
+            overlays on detail pages); the widget is opened instead from
+            the footer link via [data-feedback-open], which this script
+            listens for.
           */}
           <script
             defer

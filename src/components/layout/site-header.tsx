@@ -169,7 +169,7 @@ export async function SiteHeader() {
                 <nav aria-label="Directory" className="flex flex-col gap-4">
                   {DIRECTORY_SECTIONS.map((section) => (
                     <div key={section.group}>
-                      <p className="text-muted-foreground mb-1 px-1 text-[0.7rem] font-semibold tracking-wide uppercase">
+                      <p className="text-muted-foreground mb-1 px-1 text-xs font-semibold tracking-wide uppercase">
                         {section.group}
                       </p>
                       <ul className="flex flex-col gap-1">

@@ -58,12 +58,12 @@ export function ActiveFilterChips({
             type="button"
             variant="secondary"
             size="sm"
-            className="h-7 gap-1 rounded-full px-2.5 text-xs"
+            className="gap-1.5 rounded-full"
             aria-label={`${t("filter_remove", language)}: ${chip.label}`}
             onClick={() => onRemove(chip.key)}
           >
             {chip.label}
-            <X className="size-3" aria-hidden="true" />
+            <X className="size-3.5" aria-hidden="true" />
           </Button>
         </li>
       ))}

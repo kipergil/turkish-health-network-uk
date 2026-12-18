@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Building2, User } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { LanguageIndicator } from "@/components/shared/language-indicator";
 import { NhsStatusBadge } from "@/components/shared/nhs-status-badge";
 import { DEFAULT_LANGUAGE, type LanguageCode } from "@/lib/i18n/languages";
@@ -18,13 +17,12 @@ export function DirectoryResultCard({
 
   return (
     <Card className="hover:border-primary/30 relative h-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-      <LanguageIndicator languages={entry.languagesSpoken} />
       <CardHeader className="flex-row items-start gap-3 space-y-0">
-        <div className="bg-muted flex size-10 shrink-0 items-center justify-center rounded-full">
-          <Icon className="text-muted-foreground size-4" aria-hidden="true" />
+        <div className="bg-muted flex size-12 shrink-0 items-center justify-center rounded-full">
+          <Icon className="text-muted-foreground size-5" aria-hidden="true" />
         </div>
         <div className="min-w-0">
-          <h3 className="truncate leading-tight font-semibold">
+          <h3 className="truncate text-base leading-snug font-semibold">
             <Link
               href={entry.href}
               className="focus-visible:ring-ring/50 rounded-sm after:absolute after:inset-0 hover:underline focus-visible:ring-3 focus-visible:outline-none"
@@ -33,19 +31,20 @@ export function DirectoryResultCard({
             </Link>
           </h3>
           <p className="text-muted-foreground text-sm">
-            <Badge variant="secondary" className="mr-1.5">
-              {entry.categoryLabel}
-            </Badge>
-            {entry.city}
+            {entry.categoryLabel} · {entry.city}
           </p>
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
-        <p className="text-muted-foreground line-clamp-2 text-sm">
+        <p className="text-foreground/90 line-clamp-2 text-sm">
           {entry.summary}
         </p>
         <div className="flex flex-wrap items-center gap-1.5">
           <NhsStatusBadge status={entry.nhsStatus} language={language} />
+          <LanguageIndicator
+            languages={entry.languagesSpoken}
+            className="static ml-auto"
+          />
         </div>
       </CardContent>
     </Card>

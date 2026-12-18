@@ -1,5 +1,6 @@
-import { AtSign, Globe } from "lucide-react";
+import { AtSign, Globe, Phone } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { DirectusEditLink } from "@/components/shared/directus-edit-link";
 import { GoogleSearchLink } from "@/components/shared/google-search-link";
@@ -50,7 +51,7 @@ export async function TurkeyReferralCard({
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0">
-          <h3 className="leading-tight font-semibold">
+          <h3 className="text-base leading-snug font-semibold">
             {referral.title ? `${referral.title} ` : ""}
             {referral.name}
           </h3>
@@ -61,43 +62,62 @@ export async function TurkeyReferralCard({
       </CardHeader>
       <CardContent className="space-y-3">
         {referral.affiliation ? (
-          <p className="text-muted-foreground text-sm">
+          <p className="text-muted-foreground line-clamp-2 text-sm">
             {referral.affiliation}
           </p>
         ) : null}
         {referral.notes ? (
-          <p className="text-muted-foreground text-sm">{referral.notes}</p>
+          <p className="text-foreground/90 line-clamp-2 text-sm">
+            {referral.notes}
+          </p>
         ) : null}
-        <div className="flex flex-wrap gap-3 text-sm">
+        <div className="flex flex-wrap gap-2">
           {referral.phone ? (
-            <a
-              href={`tel:${referral.phone}`}
-              className="text-primary hover:underline"
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="rounded-full"
             >
-              {referral.phone}
-            </a>
+              <a href={`tel:${referral.phone}`}>
+                <Phone aria-hidden="true" />
+                {referral.phone}
+              </a>
+            </Button>
           ) : null}
           {referral.website ? (
-            <a
-              href={referral.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary inline-flex items-center gap-1 hover:underline"
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="rounded-full"
             >
-              <Globe className="size-3.5" aria-hidden="true" />
-              Website
-            </a>
+              <a
+                href={referral.website}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Globe aria-hidden="true" />
+                Website
+              </a>
+            </Button>
           ) : null}
           {referral.instagram ? (
-            <a
-              href={referral.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary inline-flex items-center gap-1 hover:underline"
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="rounded-full"
             >
-              <AtSign className="size-3.5" aria-hidden="true" />
-              Instagram
-            </a>
+              <a
+                href={referral.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <AtSign aria-hidden="true" />
+                Instagram
+              </a>
+            </Button>
           ) : null}
         </div>
         <div className="flex items-center justify-between gap-2">

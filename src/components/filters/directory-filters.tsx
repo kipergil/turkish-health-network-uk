@@ -140,7 +140,10 @@ export function DirectoryFilters({
               value={searchParams.get("speciality") ?? ALL_VALUE}
               onValueChange={(value) => updateParam("speciality", value)}
             >
-              <SelectTrigger id="filter-speciality" className="w-full sm:w-44">
+              <SelectTrigger
+                id="filter-speciality"
+                className="w-full data-[size=default]:h-9 sm:w-44"
+              >
                 <SelectValue
                   placeholder={t("filter_all_specialities", language)}
                 />
@@ -167,7 +170,10 @@ export function DirectoryFilters({
             value={searchParams.get("nhs") ?? ALL_VALUE}
             onValueChange={(value) => updateParam("nhs", value)}
           >
-            <SelectTrigger id="filter-nhs" className="w-full sm:w-40">
+            <SelectTrigger
+              id="filter-nhs"
+              className="w-full data-[size=default]:h-9 sm:w-40"
+            >
               <SelectValue placeholder={t("filter_all", language)} />
             </SelectTrigger>
             <SelectContent>
@@ -193,7 +199,10 @@ export function DirectoryFilters({
             value={searchParams.get("lang") ?? ALL_VALUE}
             onValueChange={(value) => updateParam("lang", value)}
           >
-            <SelectTrigger id="filter-language" className="w-full sm:w-40">
+            <SelectTrigger
+              id="filter-language"
+              className="w-full data-[size=default]:h-9 sm:w-40"
+            >
               <SelectValue placeholder={t("filter_any_language", language)} />
             </SelectTrigger>
             <SelectContent>
@@ -217,7 +226,10 @@ export function DirectoryFilters({
             value={searchParams.get("insurance") ?? ALL_VALUE}
             onValueChange={(value) => updateParam("insurance", value)}
           >
-            <SelectTrigger id="filter-insurance" className="w-full sm:w-44">
+            <SelectTrigger
+              id="filter-insurance"
+              className="w-full data-[size=default]:h-9 sm:w-44"
+            >
               <SelectValue placeholder={t("filter_any_insurance", language)} />
             </SelectTrigger>
             <SelectContent>
@@ -240,7 +252,10 @@ export function DirectoryFilters({
               value={searchParams.get("sort") ?? ALL_VALUE}
               onValueChange={(value) => updateParam("sort", value)}
             >
-              <SelectTrigger id="filter-sort" className="w-full sm:w-44">
+              <SelectTrigger
+                id="filter-sort"
+                className="w-full data-[size=default]:h-9 sm:w-44"
+              >
                 <SelectValue
                   placeholder={t("filter_default_order", language)}
                 />
@@ -259,7 +274,7 @@ export function DirectoryFilters({
           </div>
         ) : null}
 
-        <div className="col-span-2 flex h-8 items-center gap-2 sm:col-span-1">
+        <div className="col-span-2 flex h-9 items-center gap-2 sm:col-span-1">
           <Checkbox
             id="filter-turkish"
             checked={searchParams.get("turkish") === "1"}

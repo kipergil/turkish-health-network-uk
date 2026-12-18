@@ -127,14 +127,14 @@ export default async function HomePage() {
                 <item.icon className="size-5" aria-hidden="true" />
               </span>
               <span className="flex flex-col gap-1">
-                <span className="flex items-center justify-between gap-1 font-medium">
+                <span className="flex items-center justify-between gap-1 text-base leading-snug font-semibold">
                   {item.label}
                   <ArrowRight
                     className="text-muted-foreground group-hover:text-primary size-4 shrink-0 transition-transform group-hover:translate-x-0.5"
                     aria-hidden="true"
                   />
                 </span>
-                <span className="text-muted-foreground hidden text-xs leading-snug text-pretty sm:block">
+                <span className="text-muted-foreground text-sm leading-snug text-pretty">
                   {item.description}
                 </span>
               </span>
@@ -219,7 +219,9 @@ export default async function HomePage() {
                 <span className="bg-primary/10 text-primary inline-flex size-11 items-center justify-center rounded-lg">
                   <MapPinned className="size-5.5" aria-hidden="true" />
                 </span>
-                <h3 className="mt-3 text-lg font-semibold">Explore the map</h3>
+                <h3 className="mt-3 text-base leading-snug font-semibold">
+                  Explore the map
+                </h3>
                 <p className="text-muted-foreground mt-1 text-sm">
                   See every provider and organization plotted across the UK.
                 </p>
@@ -241,7 +243,7 @@ export default async function HomePage() {
                 <span className="bg-primary/10 text-primary inline-flex size-11 items-center justify-center rounded-lg">
                   <SearchIcon className="size-5.5" aria-hidden="true" />
                 </span>
-                <h3 className="mt-3 text-lg font-semibold">
+                <h3 className="mt-3 text-base leading-snug font-semibold">
                   Search the whole network
                 </h3>
                 <p className="text-muted-foreground mt-1 text-sm">
@@ -271,7 +273,7 @@ export default async function HomePage() {
           </span>
           <h2
             id="suggest-heading"
-            className="mt-4 text-2xl font-bold tracking-tight text-balance sm:text-3xl"
+            className="mt-4 text-xl font-semibold tracking-tight text-balance sm:text-2xl"
           >
             Help grow the network
           </h2>

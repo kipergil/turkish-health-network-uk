@@ -18,7 +18,6 @@ import { DirectusEditLink } from "@/components/shared/directus-edit-link";
 import { FavoriteButton } from "@/components/shared/favorite-button";
 import { LanguageBadges } from "@/components/shared/language-badges";
 import { LocationPreview } from "@/components/shared/location-preview";
-import { MobileContactBar } from "@/components/shared/mobile-contact-bar";
 import { NhsStatusBadge } from "@/components/shared/nhs-status-badge";
 import { PageBreadcrumbs } from "@/components/shared/page-breadcrumbs";
 import { ProfilePhoto } from "@/components/shared/profile-photo";
@@ -111,7 +110,7 @@ export async function ProviderProfileView({
     .join(" ");
 
   return (
-    <div className="mx-auto max-w-4xl px-4 pt-10 pb-24 sm:px-6 md:pb-10">
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <JsonLd data={providerJsonLd(provider, specialities, organizations)} />
       <PageBreadcrumbs
         items={[
@@ -344,8 +343,6 @@ export async function ProviderProfileView({
           />
         </div>
       </section>
-
-      <MobileContactBar contact={provider.contact} location={location} />
     </div>
   );
 }

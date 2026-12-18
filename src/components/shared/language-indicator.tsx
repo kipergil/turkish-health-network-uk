@@ -38,7 +38,10 @@ export function LanguageIndicator({
       )}
       title={label}
     >
-      <span aria-hidden="true" className="flex flex-wrap items-center gap-x-1.5">
+      <span
+        aria-hidden="true"
+        className="flex flex-wrap items-center gap-x-1.5"
+      >
         {languages.map((code, index) => (
           <span key={code} className="inline-flex items-center gap-1">
             {index > 0 ? <span className="opacity-50">·</span> : null}

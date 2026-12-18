@@ -28,7 +28,10 @@ export function RatingSummary({
 
   return (
     <span className={cn("inline-flex items-center gap-1.5 text-sm", className)}>
-      <Star className="fill-stamp text-stamp size-3.5 shrink-0" aria-hidden="true" />
+      <Star
+        className="fill-stamp text-stamp size-3.5 shrink-0"
+        aria-hidden="true"
+      />
       <span className="text-foreground font-semibold">
         {summary.average.toFixed(1)}
       </span>
