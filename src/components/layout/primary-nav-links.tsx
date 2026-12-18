@@ -28,7 +28,7 @@ export function PrimaryNavLinks({ items }: { items: PrimaryNavLink[] }) {
             href={item.href}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "inline-flex h-8 items-center rounded-lg border-b-2 border-transparent px-2.5 text-sm font-medium transition-colors",
+              "inline-flex h-9 items-center rounded-lg border-b-2 border-transparent px-2.5 text-sm font-medium transition-colors",
               "hover:bg-accent hover:text-accent-foreground",
               "focus-visible:ring-ring/50 focus-visible:ring-3 focus-visible:outline-none",
               isActive ? "border-primary text-primary" : "text-foreground/80",

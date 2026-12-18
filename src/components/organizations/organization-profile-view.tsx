@@ -2,30 +2,24 @@ import { notFound } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 import {
   ClipboardList,
-  FileText,
-  Languages as LanguagesIcon,
-  MessageSquare,
   ShieldCheck,
-  Users,
   Accessibility as AccessibilityIcon,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AccessibilityBadges } from "@/components/shared/accessibility-badges";
 import { ChangeRequestDialog } from "@/components/shared/change-request-dialog";
 import { ContactActionGrid } from "@/components/shared/contact-action-grid";
 import { DirectusEditLink } from "@/components/shared/directus-edit-link";
 import { FavoriteButton } from "@/components/shared/favorite-button";
-import { LanguageBadges } from "@/components/shared/language-badges";
 import { LocationPreview } from "@/components/shared/location-preview";
-import { MobileContactBar } from "@/components/shared/mobile-contact-bar";
-import { NhsStatusBadge } from "@/components/shared/nhs-status-badge";
-import { OpenStatusIndicator } from "@/components/shared/open-status-indicator";
 import { PageBreadcrumbs } from "@/components/shared/page-breadcrumbs";
+import {
+  ProfileDetails,
+  ProfileFacts,
+  ProfileHeader,
+} from "@/components/shared/profile-header";
 import { ProfilePhoto } from "@/components/shared/profile-photo";
-import { RatingSummary } from "@/components/shared/rating-summary";
 import { ShareButton } from "@/components/shared/share-button";
-import { TurkishSpeakingBadge } from "@/components/shared/turkish-speaking-badge";
 import { ProviderCard } from "@/components/providers/provider-card";
 import { ReviewForm } from "@/components/reviews/review-form";
 import { ReviewList } from "@/components/reviews/review-list";
@@ -47,11 +41,9 @@ import {
 } from "@/lib/constants/categories";
 import { isAdmin } from "@/lib/admin";
 import { directusItemAdminUrl } from "@/lib/directus/admin-url";
-import { formatRelativeTime } from "@/lib/format-relative-time";
 import { placeQueryFor } from "@/lib/geo";
 import { getCurrentLanguage } from "@/lib/i18n/current-language";
 import { initialsFor } from "@/lib/initials";
-import { t } from "@/lib/i18n/messages";
 import { organizationJsonLd } from "@/lib/seo/structured-data";
 import type { Organization } from "@/lib/schemas/organization";
 
@@ -100,10 +92,13 @@ export async function OrganizationProfileView({
     ? directusItemAdminUrl("organizations", organization.id)
     : null;
   const reviewSummary = summarizeReviews(reviews);
-  const location = { geo: organization.geo, placeQuery: placeQueryFor(organization) };
+  const location = {
+    geo: organization.geo,
+    placeQuery: placeQueryFor(organization),
+  };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 pt-10 pb-24 sm:px-6 md:pb-10">
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <JsonLd data={organizationJsonLd(organization)} />
       <PageBreadcrumbs
         items={[
@@ -115,172 +110,97 @@ export async function OrganizationProfileView({
         ]}
       />
 
-      <div className="mt-4 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+      <ProfileHeader
+        title={organization.name}
+        photo={
           <ProfilePhoto
             src={organization.images[0]}
             alt=""
             initials={initialsFor(organization.name)}
-            sizePx={80}
-            className="text-xl"
+            sizePx={160}
+            variant="logo"
           />
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              {organization.name}
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              {ORGANIZATION_TYPE_LABELS[organization.type]} ·{" "}
-              {organization.address.city}
-            </p>
-            <div className="mt-2 flex flex-wrap items-center gap-3">
-              <a href="#reviews" className="hover:underline">
-                <RatingSummary summary={reviewSummary} language={language} />
-              </a>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <NhsStatusBadge
-                  status={organization.nhsStatus}
-                  language={language}
-                />
-                <OpenStatusIndicator
-                  openingHours={organization.openingHours}
-                  language={language}
-                />
-                {organization.turkishSpeakingStaff ? (
-                  <TurkishSpeakingBadge language={language} />
-                ) : null}
-                {organization.verified ? (
-                  <Badge variant="secondary">{t("verified", language)}</Badge>
-                ) : null}
-              </div>
-            </div>
-            <p className="text-muted-foreground mt-2 text-xs">
-              {t("profile_updated", language)}{" "}
-              {formatRelativeTime(organization.updatedAt, language)}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          {directusEditUrl ? <DirectusEditLink href={directusEditUrl} /> : null}
-          <FavoriteButton
-            subjectKind="organization"
-            subjectId={organization.id}
-            initialFavorited={alreadyFavorited}
+        }
+        facts={
+          <ProfileFacts
+            nhsStatus={organization.nhsStatus}
+            turkishSpeaking={organization.turkishSpeakingStaff}
+            verified={organization.verified}
+            languages={organization.languagesSpoken}
+            openingHours={organization.openingHours}
+            metaParts={[ORGANIZATION_TYPE_LABELS[organization.type]]}
+            reviewSummary={reviewSummary}
+            updatedAt={organization.updatedAt}
             language={language}
           />
-          <ShareButton title={organization.name} language={language} />
-          <ChangeRequestDialog
-            subjectKind="organization"
-            subjectId={organization.id}
-            language={language}
-          />
-        </div>
-      </div>
+        }
+        actions={
+          <>
+            <FavoriteButton
+              subjectKind="organization"
+              subjectId={organization.id}
+              initialFavorited={alreadyFavorited}
+              language={language}
+            />
+            <ShareButton title={organization.name} language={language} />
+            <ChangeRequestDialog
+              subjectKind="organization"
+              subjectId={organization.id}
+              language={language}
+            />
+            {directusEditUrl ? (
+              <DirectusEditLink href={directusEditUrl} />
+            ) : null}
+          </>
+        }
+      />
 
       <div className="mt-8 grid gap-8 md:grid-cols-3">
-        <div className="space-y-6 md:col-span-2">
+        <div className="space-y-8 md:col-span-2">
           <section aria-labelledby="about-heading">
-            <h2
-              id="about-heading"
-              className="flex items-center gap-2 text-lg font-semibold"
-            >
-              <FileText className="text-primary size-4.5" aria-hidden="true" />
+            <h2 id="about-heading" className="text-xl font-semibold">
               About
             </h2>
-            <p className="text-muted-foreground mt-2">
+            <p className="text-muted-foreground mt-2 text-base">
               {organization.description}
             </p>
           </section>
 
-          {specialities.length > 0 && (
-            <section aria-labelledby="services-heading">
-              <h2
-                id="services-heading"
-                className="flex items-center gap-2 text-lg font-semibold"
-              >
-                <ClipboardList
-                  className="text-primary size-4.5"
-                  aria-hidden="true"
-                />
-                Services
-              </h2>
-              <ul className="mt-2 flex flex-wrap gap-1.5">
-                {specialities.map((speciality) => (
-                  <li key={speciality.id}>
-                    <Badge variant="outline">{speciality.name}</Badge>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <section aria-labelledby="languages-heading">
-            <h2
-              id="languages-heading"
-              className="flex items-center gap-2 text-lg font-semibold"
-            >
-              <LanguagesIcon
-                className="text-primary size-4.5"
-                aria-hidden="true"
-              />
-              Languages spoken
-            </h2>
-            <div className="mt-2">
-              <LanguageBadges languages={organization.languagesSpoken} />
-            </div>
-          </section>
-
-          {insurances.length > 0 && (
-            <section aria-labelledby="insurance-heading">
-              <h2
-                id="insurance-heading"
-                className="flex items-center gap-2 text-lg font-semibold"
-              >
-                <ShieldCheck
-                  className="text-primary size-4.5"
-                  aria-hidden="true"
-                />
-                Insurance accepted
-              </h2>
-              <ul className="mt-2 flex flex-wrap gap-1.5">
-                {insurances.map((insurance) => (
-                  <li key={insurance.id}>
-                    <Badge variant="outline">{insurance.name}</Badge>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {organization.accessibility ? (
-            <section aria-labelledby="accessibility-heading">
-              <h2
-                id="accessibility-heading"
-                className="flex items-center gap-2 text-lg font-semibold"
-              >
-                <AccessibilityIcon
-                  className="text-primary size-4.5"
-                  aria-hidden="true"
-                />
-                Accessibility
-              </h2>
-              <div className="mt-2">
-                <AccessibilityBadges
-                  accessibility={organization.accessibility}
-                />
-              </div>
-            </section>
-          ) : null}
+          <ProfileDetails
+            groups={[
+              {
+                id: "services",
+                label: "Services",
+                icon: ClipboardList,
+                items: specialities.map((speciality) => speciality.name),
+              },
+              {
+                id: "insurance",
+                label: "Insurance accepted",
+                icon: ShieldCheck,
+                items: insurances.map((insurance) => insurance.name),
+              },
+              organization.accessibility
+                ? {
+                    id: "accessibility",
+                    label: "Accessibility",
+                    icon: AccessibilityIcon,
+                    content: (
+                      <AccessibilityBadges
+                        accessibility={organization.accessibility}
+                      />
+                    ),
+                  }
+                : null,
+            ]}
+          />
 
           {providers.length > 0 && (
             <section aria-labelledby="practitioners-heading">
-              <h2
-                id="practitioners-heading"
-                className="flex items-center gap-2 text-lg font-semibold"
-              >
-                <Users className="text-primary size-4.5" aria-hidden="true" />
+              <h2 id="practitioners-heading" className="text-xl font-semibold">
                 Practitioners here
               </h2>
-              <div className="mt-2 grid gap-4 sm:grid-cols-2">
+              <div className="mt-3 grid gap-4 sm:grid-cols-2">
                 {providers.map((provider) => (
                   <ProviderCard
                     key={provider.id}
@@ -317,16 +237,13 @@ export async function OrganizationProfileView({
           <LocationPreview
             label={`${organization.name}, ${organization.address.city}`}
             placeQuery={location.placeQuery}
+            geo={organization.geo}
           />
         </aside>
       </div>
 
       <section id="reviews" aria-labelledby="reviews-heading" className="mt-8">
-        <h2
-          id="reviews-heading"
-          className="flex items-center gap-2 text-lg font-semibold"
-        >
-          <MessageSquare className="text-primary size-4.5" aria-hidden="true" />
+        <h2 id="reviews-heading" className="text-xl font-semibold">
           Reviews
         </h2>
         <div className="mt-2">
@@ -340,8 +257,6 @@ export async function OrganizationProfileView({
           />
         </div>
       </section>
-
-      <MobileContactBar contact={organization.contact} location={location} />
     </div>
   );
 }

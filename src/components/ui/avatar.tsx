@@ -17,7 +17,7 @@ function Avatar({
       data-slot="avatar"
       data-size={size}
       className={cn(
-        "group/avatar after:border-border bg-muted relative flex size-8 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:mix-blend-darken data-[size=lg]:size-10 data-[size=sm]:size-6 dark:after:mix-blend-lighten",
+        "group/avatar after:border-border bg-muted relative flex aspect-square size-8 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:mix-blend-darken data-[size=lg]:size-10 data-[size=sm]:size-6 dark:after:mix-blend-lighten",
         className,
       )}
       {...props}
@@ -33,10 +33,9 @@ function AvatarImage({
     <AvatarPrimitive.Image
       data-slot="avatar-image"
       className={cn(
-        // object-contain, not -cover: several source photos (banners,
-        // wide hero crops) aren't square, and covering a fixed circle
-        // crops right through the subject's face.
-        "aspect-square size-full rounded-full object-contain",
+        // Fills the (fixed-size, never-shrinking) frame; object-cover keeps
+        // person photos undistorted. Logos override with object-contain p-1.
+        "aspect-square size-full rounded-[inherit] object-cover",
         className,
       )}
       {...props}
@@ -52,7 +51,7 @@ function AvatarFallback({
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
       className={cn(
-        "bg-muted text-muted-foreground flex size-full items-center justify-center rounded-full text-sm group-data-[size=sm]/avatar:text-xs",
+        "bg-muted text-muted-foreground flex size-full items-center justify-center rounded-[inherit] text-sm group-data-[size=sm]/avatar:text-xs",
         className,
       )}
       {...props}

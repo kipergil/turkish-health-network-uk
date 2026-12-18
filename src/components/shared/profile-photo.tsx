@@ -1,52 +1,61 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import Image from "next/image";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 /**
  * A large profile photo with a real next/image optimisation path (resizing,
  * format conversion, lazy loading), unlike the small Avatar/AvatarImage
- * thumbnails used on list cards — those stay on Radix's plain <img> since a
- * 32–48px circle gets negligible benefit from the image pipeline and Radix
- * already handles broken-image fallback for free. This component
- * replicates that same graceful fallback (hide the photo, show initials)
- * manually, since next/image doesn't do that on its own.
+ * thumbnails used on list cards. next/image doesn't fall back on a broken
+ * source by itself, so this replicates that (hide the photo, show initials).
  *
- * Clicking the photo opens the untouched, uncropped source image in a
- * modal — the thumbnail itself uses object-contain rather than -cover so
- * non-square source photos (banners, wide hero crops) don't get a chunk
- * cropped off, but a small circle still can't show much detail.
+ * Size: always a fixed square — 112px (size-28) on mobile, `sizePx` from the
+ * `sm` breakpoint up — and it can never shrink or squash inside a flex row
+ * (`shrink-0`, explicit width + height, `aspect-square`).
+ *
+ * Shape: `portrait` crops to fill a rounded frame (`object-cover`) for people;
+ * `logo` fits the whole image on a padded neutral frame (`object-contain`) so
+ * logos and wide images are neither cropped nor stretched.
+ *
+ * Clicking opens the untouched, uncropped source image in a modal.
  */
 export function ProfilePhoto({
   src,
   alt,
   initials,
-  sizePx = 80,
+  sizePx = 144,
+  variant = "portrait",
   className,
 }: {
   src?: string;
   alt: string;
   initials: string;
+  /** Rendered edge length from the `sm` breakpoint up (mobile is 112px). */
   sizePx?: number;
+  variant?: "portrait" | "logo";
   className?: string;
 }) {
   const [errored, setErrored] = useState(false);
   const [open, setOpen] = useState(false);
 
+  const frame = cn(
+    "relative aspect-square size-28 shrink-0 overflow-hidden rounded-2xl sm:size-(--profile-photo-size)",
+    className,
+  );
+  const frameStyle = {
+    "--profile-photo-size": `${sizePx}px`,
+  } as CSSProperties;
+
   if (!src || errored) {
     return (
       <div
         className={cn(
-          "bg-muted text-foreground flex shrink-0 items-center justify-center rounded-full font-medium",
-          className,
+          frame,
+          "bg-muted text-foreground flex items-center justify-center text-3xl font-medium sm:text-4xl",
         )}
-        style={{ width: sizePx, height: sizePx }}
+        style={frameStyle}
       >
         {initials}
       </div>
@@ -58,15 +67,19 @@ export function ProfilePhoto({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="focus-visible:ring-ring/50 shrink-0 cursor-zoom-in rounded-full focus-visible:ring-3 focus-visible:outline-none"
+        className={cn(
+          frame,
+          "bg-muted focus-visible:ring-ring/50 block cursor-zoom-in border focus-visible:ring-3 focus-visible:outline-none",
+        )}
+        style={frameStyle}
         aria-label={`View full-size photo${alt ? ` — ${alt}` : ""}`}
       >
         <Image
           src={src}
           alt={alt}
-          width={sizePx}
-          height={sizePx}
-          className={cn("bg-muted rounded-full object-contain", className)}
+          fill
+          sizes={`(min-width: 640px) ${sizePx}px, 112px`}
+          className={variant === "logo" ? "object-contain p-3" : "object-cover"}
           onError={() => setErrored(true)}
         />
       </button>

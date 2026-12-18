@@ -9,10 +9,15 @@ import { cn } from "@/lib/utils";
 // need to read as a distinct status system, not blend into the brand colour.
 // nhs/both reuse the stamp system's own teal and ochre rather than generic
 // Tailwind stock colours, so status badges stay part of the same palette.
+// Text is theme-aware: the light-mode fills are dark enough for white text,
+// but the dark-mode fills are light, so they take the dark page background
+// as text instead (white would be ~2-3:1 there). Hover darkens the fill with
+// a black mix rather than /90 opacity, which would lighten it towards the
+// page and drop white-on-teal below 4.5:1 in light mode.
 const NHS_STATUS_STYLES: Record<NhsStatus, string> = {
-  nhs: "bg-status-teal text-white [a]:hover:bg-status-teal/90",
+  nhs: "bg-status-teal text-white dark:text-background [a]:hover:bg-[color-mix(in_oklab,var(--status-teal),black_10%)]",
   private: "bg-secondary text-secondary-foreground",
-  both: "bg-stamp text-white [a]:hover:bg-stamp/90",
+  both: "bg-stamp text-white dark:text-background [a]:hover:bg-[color-mix(in_oklab,var(--stamp),black_10%)]",
 };
 
 const NHS_STATUS_MESSAGE_KEYS = {
@@ -37,7 +42,7 @@ export function NhsStatusBadge({
   language?: LanguageCode;
 }) {
   return (
-    <Badge className={cn(NHS_STATUS_STYLES[status], className)}>
+    <Badge className={cn("h-6 text-xs", NHS_STATUS_STYLES[status], className)}>
       {t(NHS_STATUS_MESSAGE_KEYS[status], language)}
     </Badge>
   );

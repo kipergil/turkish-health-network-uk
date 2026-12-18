@@ -78,7 +78,7 @@ export default async function HomePage() {
                 <dt className="text-primary font-mono text-2xl font-bold tabular-nums">
                   {providers.length}
                 </dt>
-                <dd className="text-muted-foreground mt-1 text-[11px] font-semibold tracking-wide uppercase">
+                <dd className="text-muted-foreground mt-1 text-xs font-semibold tracking-wide uppercase">
                   Practitioners
                 </dd>
               </div>
@@ -86,7 +86,7 @@ export default async function HomePage() {
                 <dt className="text-primary font-mono text-2xl font-bold tabular-nums">
                   {organizations.length}
                 </dt>
-                <dd className="text-muted-foreground mt-1 text-[11px] font-semibold tracking-wide uppercase">
+                <dd className="text-muted-foreground mt-1 text-xs font-semibold tracking-wide uppercase">
                   Locations
                 </dd>
               </div>
@@ -94,7 +94,7 @@ export default async function HomePage() {
                 <dt className="text-primary font-mono text-2xl font-bold tabular-nums">
                   {cities.size}
                 </dt>
-                <dd className="text-muted-foreground mt-1 text-[11px] font-semibold tracking-wide uppercase">
+                <dd className="text-muted-foreground mt-1 text-xs font-semibold tracking-wide uppercase">
                   Cities
                 </dd>
               </div>
@@ -126,12 +126,17 @@ export default async function HomePage() {
               <span className="bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground flex size-10 items-center justify-center rounded-lg transition-colors">
                 <item.icon className="size-5" aria-hidden="true" />
               </span>
-              <span className="flex items-center justify-between gap-1 font-medium">
-                {item.label}
-                <ArrowRight
-                  className="text-muted-foreground group-hover:text-primary size-4 shrink-0 transition-transform group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
+              <span className="flex flex-col gap-1">
+                <span className="flex items-center justify-between gap-1 text-base leading-snug font-semibold">
+                  {item.label}
+                  <ArrowRight
+                    className="text-muted-foreground group-hover:text-primary size-4 shrink-0 transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </span>
+                <span className="text-muted-foreground text-sm leading-snug text-pretty">
+                  {item.description}
+                </span>
               </span>
             </Link>
           ))}
@@ -195,79 +200,65 @@ export default async function HomePage() {
         aria-labelledby="explore-heading"
         className="border-border bg-muted/40 border-t"
       >
-        <div className="mx-auto grid max-w-6xl gap-4 px-4 py-14 sm:grid-cols-2 sm:px-6 sm:py-16 lg:grid-cols-3">
-          <Link
-            href="/map"
-            className="group border-border bg-card hover:border-primary/40 focus-visible:ring-ring/50 flex flex-col justify-between rounded-xl border p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-3 focus-visible:outline-none"
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+          <p className="text-stamp text-xs font-semibold tracking-wide uppercase">
+            Tools
+          </p>
+          <h2
+            id="explore-heading"
+            className="mt-1 text-xl font-semibold sm:text-2xl"
           >
-            <div>
-              <span className="bg-primary/10 text-primary inline-flex size-11 items-center justify-center rounded-lg">
-                <MapPinned className="size-5.5" aria-hidden="true" />
+            Explore the network
+          </h2>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <Link
+              href="/map"
+              className="group border-border bg-card hover:border-primary/40 focus-visible:ring-ring/50 flex flex-col justify-between rounded-xl border p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-3 focus-visible:outline-none"
+            >
+              <div>
+                <span className="bg-primary/10 text-primary inline-flex size-11 items-center justify-center rounded-lg">
+                  <MapPinned className="size-5.5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-3 text-base leading-snug font-semibold">
+                  Explore the map
+                </h3>
+                <p className="text-muted-foreground mt-1 text-sm">
+                  See every provider and organization plotted across the UK.
+                </p>
+              </div>
+              <span className="text-primary mt-4 inline-flex items-center gap-1 text-sm font-medium">
+                Open map{" "}
+                <ArrowRight
+                  className="size-4 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
               </span>
-              <h2 id="explore-heading" className="mt-3 text-lg font-semibold">
-                Explore the map
-              </h2>
-              <p className="text-muted-foreground mt-1 text-sm">
-                See every provider and organization plotted across the UK.
-              </p>
-            </div>
-            <span className="text-primary mt-4 inline-flex items-center gap-1 text-sm font-medium">
-              Open map{" "}
-              <ArrowRight
-                className="size-4 transition-transform group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </span>
-          </Link>
+            </Link>
 
-          <Link
-            href="/search"
-            className="group border-border bg-card hover:border-primary/40 focus-visible:ring-ring/50 flex flex-col justify-between rounded-xl border p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-3 focus-visible:outline-none"
-          >
-            <div>
-              <span className="bg-primary/10 text-primary inline-flex size-11 items-center justify-center rounded-lg">
-                <SearchIcon className="size-5.5" aria-hidden="true" />
+            <Link
+              href="/search"
+              className="group border-border bg-card hover:border-primary/40 focus-visible:ring-ring/50 flex flex-col justify-between rounded-xl border p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-3 focus-visible:outline-none"
+            >
+              <div>
+                <span className="bg-primary/10 text-primary inline-flex size-11 items-center justify-center rounded-lg">
+                  <SearchIcon className="size-5.5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-3 text-base leading-snug font-semibold">
+                  Search the whole network
+                </h3>
+                <p className="text-muted-foreground mt-1 text-sm">
+                  Search by name, speciality, city or language.
+                </p>
+              </div>
+              <span className="text-primary mt-4 inline-flex items-center gap-1 text-sm font-medium">
+                Start searching{" "}
+                <ArrowRight
+                  className="size-4 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
               </span>
-              <h2 className="mt-3 text-lg font-semibold">
-                Search the whole network
-              </h2>
-              <p className="text-muted-foreground mt-1 text-sm">
-                Search by name, speciality, city or language.
-              </p>
-            </div>
-            <span className="text-primary mt-4 inline-flex items-center gap-1 text-sm font-medium">
-              Start searching{" "}
-              <ArrowRight
-                className="size-4 transition-transform group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </span>
-          </Link>
-
-          <Link
-            href="/suggest"
-            className="group border-border bg-card hover:border-primary/40 focus-visible:ring-ring/50 flex flex-col justify-between rounded-xl border p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-3 focus-visible:outline-none"
-          >
-            <div>
-              <span className="bg-primary/10 text-primary inline-flex size-11 items-center justify-center rounded-lg">
-                <FilePlus className="size-5.5" aria-hidden="true" />
-              </span>
-              <h2 className="mt-3 text-lg font-semibold">
-                Suggest a listing
-              </h2>
-              <p className="text-muted-foreground mt-1 text-sm">
-                Know a Turkish-speaking doctor, dentist or clinic we&apos;re
-                missing? Add it in a couple of minutes.
-              </p>
-            </div>
-            <span className="text-primary mt-4 inline-flex items-center gap-1 text-sm font-medium">
-              Suggest a listing{" "}
-              <ArrowRight
-                className="size-4 transition-transform group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </span>
-          </Link>
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -282,15 +273,15 @@ export default async function HomePage() {
           </span>
           <h2
             id="suggest-heading"
-            className="mt-4 text-2xl font-bold tracking-tight text-balance sm:text-3xl"
+            className="mt-4 text-xl font-semibold tracking-tight text-balance sm:text-2xl"
           >
             Help grow the network
           </h2>
           <p className="text-muted-foreground mt-3">
             This directory only works because people who&apos;ve found a good
-            Turkish-speaking doctor, dentist, psychologist, clinic or
-            pharmacy share it with the rest of the community. Know one
-            we&apos;re missing?
+            Turkish-speaking doctor, dentist, psychologist, clinic or pharmacy
+            share it with the rest of the community. Know one we&apos;re
+            missing?
           </p>
           <Button asChild size="lg" className="mt-6">
             <Link href="/suggest">

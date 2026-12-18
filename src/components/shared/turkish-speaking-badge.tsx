@@ -14,7 +14,7 @@ export function TurkishSpeakingBadge({
   language?: LanguageCode;
 }) {
   return (
-    <Badge variant="secondary" className="gap-1">
+    <Badge variant="secondary" className="h-6 gap-1 text-xs">
       <Languages className="size-3" aria-hidden="true" />
       {t("turkish_speaking", language)}
     </Badge>

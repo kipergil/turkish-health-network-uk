@@ -91,7 +91,7 @@ export function ReviewForm({
         </p>
       )}
 
-      <Button type="submit" size="sm" disabled={isPending || rating === 0}>
+      <Button type="submit" disabled={isPending || rating === 0}>
         {isPending ? "Submitting…" : "Submit review"}
       </Button>
     </form>

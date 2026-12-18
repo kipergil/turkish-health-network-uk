@@ -46,8 +46,11 @@ export function ShareButton({
       type="button"
       variant="outline"
       size="icon"
+      className="size-9"
       onClick={handleClick}
-      aria-label={copied ? t("link_copied", language) : t("share_profile", language)}
+      aria-label={
+        copied ? t("link_copied", language) : t("share_profile", language)
+      }
     >
       {copied ? (
         <Check className="size-4" aria-hidden="true" />

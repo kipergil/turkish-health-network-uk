@@ -1,5 +1,6 @@
-import { AtSign, Globe } from "lucide-react";
+import { AtSign, Globe, Phone } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { VerifiedStamp } from "@/components/shared/verified-stamp";
 import { DEFAULT_LANGUAGE, type LanguageCode } from "@/lib/i18n/languages";
@@ -22,20 +23,21 @@ export function TurkeyReferralResultCard({
 }) {
   return (
     <Card className="hover:border-primary/30 relative h-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-      {referral.verified ? (
-        <VerifiedStamp language={language} className="absolute top-3 right-3" />
-      ) : null}
-      <CardHeader className="flex-row items-start gap-3 space-y-0">
-        <Avatar className="size-12 shrink-0">
+      <CardHeader className="flex items-start gap-3 space-y-0 sm:gap-4">
+        <Avatar className="size-14 shrink-0 sm:size-16">
           {referral.photoUrl ? (
-            <AvatarImage src={referral.photoUrl} alt="" />
+            <AvatarImage
+              src={referral.photoUrl}
+              alt=""
+              className="object-cover"
+            />
           ) : null}
-          <AvatarFallback className="bg-muted text-foreground font-medium">
+          <AvatarFallback className="bg-muted text-foreground text-base font-medium">
             {initialsFor(referral.name)}
           </AvatarFallback>
         </Avatar>
-        <div className="min-w-0">
-          <h3 className="leading-tight font-semibold">
+        <div className="min-w-0 flex-1">
+          <h3 className="line-clamp-2 text-base leading-snug font-semibold break-words">
             {referral.title ? `${referral.title} ` : ""}
             {referral.name}
           </h3>
@@ -45,46 +47,68 @@ export function TurkeyReferralResultCard({
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
+        {referral.verified ? (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <VerifiedStamp language={language} />
+          </div>
+        ) : null}
         {referral.affiliation ? (
-          <p className="text-muted-foreground text-sm">
+          <p className="text-muted-foreground line-clamp-2 text-sm">
             {referral.affiliation}
           </p>
         ) : null}
         {referral.notes ? (
-          <p className="text-muted-foreground line-clamp-2 text-sm">
+          <p className="text-foreground/90 line-clamp-2 text-sm">
             {referral.notes}
           </p>
         ) : null}
-        <div className="flex flex-wrap gap-3 text-sm">
+        <div className="flex flex-wrap gap-2">
           {referral.phone ? (
-            <a
-              href={`tel:${referral.phone}`}
-              className="text-primary hover:underline"
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="rounded-full"
             >
-              {referral.phone}
-            </a>
+              <a href={`tel:${referral.phone}`}>
+                <Phone aria-hidden="true" />
+                {referral.phone}
+              </a>
+            </Button>
           ) : null}
           {referral.website ? (
-            <a
-              href={referral.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary inline-flex items-center gap-1 hover:underline"
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="rounded-full"
             >
-              <Globe className="size-3.5" aria-hidden="true" />
-              Website
-            </a>
+              <a
+                href={referral.website}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Globe aria-hidden="true" />
+                Website
+              </a>
+            </Button>
           ) : null}
           {referral.instagram ? (
-            <a
-              href={referral.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary inline-flex items-center gap-1 hover:underline"
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="rounded-full"
             >
-              <AtSign className="size-3.5" aria-hidden="true" />
-              Instagram
-            </a>
+              <a
+                href={referral.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <AtSign aria-hidden="true" />
+                Instagram
+              </a>
+            </Button>
           ) : null}
         </div>
       </CardContent>

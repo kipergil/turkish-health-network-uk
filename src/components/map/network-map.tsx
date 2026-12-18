@@ -158,9 +158,9 @@ export function NetworkMap({
         new maplibregl.Popup({ closeButton: true })
           .setLngLat(coordinates)
           .setHTML(
-            `<div style="font: 500 14px system-ui, sans-serif;">
-               <p style="margin:0 0 2px;color:#6b7280;font-weight:400;font-size:12px;">${escapeHtml(categoryLabel)}</p>
-               <a href="${encodeURI(href)}" style="color:#2563eb;text-decoration:underline;">${escapeHtml(name)}</a>
+            `<div style="font: 400 14px/1.4 system-ui, sans-serif;">
+               <a href="${encodeURI(href)}" style="display:block;color:#2563eb;font-size:16px;font-weight:600;text-decoration:underline;">${escapeHtml(name)}</a>
+               <p style="margin:2px 0 0;color:#6b7280;font-size:14px;font-weight:400;">${escapeHtml(categoryLabel)}</p>
              </div>`,
           )
           .addTo(map);
@@ -272,7 +272,7 @@ export function NetworkMap({
       {locationError ? (
         <p
           role="alert"
-          className="bg-background/95 text-destructive border-border absolute bottom-3 left-3 z-10 max-w-[calc(100%-1.5rem)] rounded-md border px-2.5 py-1.5 text-xs shadow-sm"
+          className="bg-background/95 text-destructive border-border absolute bottom-3 left-3 z-10 max-w-[calc(100%-1.5rem)] rounded-md border px-2.5 py-1.5 text-sm shadow-sm"
         >
           {locationError}
         </p>

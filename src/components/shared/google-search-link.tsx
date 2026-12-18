@@ -8,7 +8,7 @@ import { googleSearchUrl } from "@/lib/search";
 export async function GoogleSearchLink({ query }: { query: string }) {
   const language = await getCurrentLanguage();
   return (
-    <Button variant="outline" size="sm" asChild>
+    <Button variant="outline" size="sm" className="h-9 text-sm" asChild>
       <a
         href={googleSearchUrl(query)}
         target="_blank"

@@ -3,13 +3,7 @@ import { cn } from "@/lib/utils";
 import type { Review } from "@/lib/schemas";
 
 export function ReviewList({ reviews }: { reviews: Review[] }) {
-  if (reviews.length === 0) {
-    return (
-      <p className="text-muted-foreground text-sm">
-        No reviews yet — be the first to share your experience.
-      </p>
-    );
-  }
+  if (reviews.length === 0) return null;
 
   return (
     <ul className="space-y-4">

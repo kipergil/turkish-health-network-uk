@@ -17,7 +17,7 @@ export async function DirectusEditLink({
 
   if (iconOnly) {
     return (
-      <Button variant="outline" size="icon" className="size-8 shrink-0" asChild>
+      <Button variant="outline" size="icon" className="size-9 shrink-0" asChild>
         <a href={href} target="_blank" rel="noopener noreferrer">
           <Pencil aria-hidden="true" />
           <span className="sr-only">{label}</span>
@@ -27,7 +27,7 @@ export async function DirectusEditLink({
   }
 
   return (
-    <Button variant="outline" size="sm" asChild>
+    <Button variant="outline" size="sm" className="h-9 text-sm" asChild>
       <a href={href} target="_blank" rel="noopener noreferrer">
         <Pencil aria-hidden="true" />
         {label}

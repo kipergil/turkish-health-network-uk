@@ -1,3 +1,4 @@
+import { getCurrentLanguage } from "@/lib/i18n/current-language";
 import { DirectoryFilters } from "@/components/filters/directory-filters";
 import { FiltersDisclosure } from "@/components/filters/filters-disclosure";
 import { ProviderCard } from "@/components/providers/provider-card";
@@ -80,6 +81,8 @@ export async function ProviderCategoryView({
 
   const pluralLabel = PROVIDER_CATEGORY_PLURAL_LABELS[category];
 
+  const language = await getCurrentLanguage();
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <PageBreadcrumbs items={[{ label: pluralLabel }]} />
@@ -93,8 +96,9 @@ export async function ProviderCategoryView({
       </p>
 
       <div className="mt-6">
-        <FiltersDisclosure>
+        <FiltersDisclosure language={language}>
           <DirectoryFilters
+            language={language}
             specialityOptions={specialities.map((s) => ({
               slug: s.slug,
               name: s.name,

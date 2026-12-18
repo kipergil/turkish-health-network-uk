@@ -36,6 +36,17 @@ import { NHS_BENEFITS_GUIDE_SLUG } from "@/lib/constants/pages";
 import { t, type MessageKey } from "@/lib/i18n/messages";
 import type { LanguageCode } from "@/lib/i18n/languages";
 
+/** Section labels used to group the Directory dropdown / mobile sheet. */
+export type NavGroup = "Practitioners" | "Specialists" | "Places" | "Abroad";
+
+/** Display order of directory groups. */
+export const DIRECTORY_NAV_GROUPS: NavGroup[] = [
+  "Practitioners",
+  "Specialists",
+  "Places",
+  "Abroad",
+];
+
 export interface NavItem {
   label: string;
   href: string;
@@ -50,6 +61,8 @@ export interface NavItem {
    * labelKey and always render in English for now.
    */
   labelKey?: MessageKey;
+  /** Optional section the item belongs to (directory nav only). */
+  group?: NavGroup;
 }
 
 /** Resolves a nav item's display label for the given language, falling back to its English `label` if it has no `labelKey`. */
@@ -77,6 +90,7 @@ export const PROVIDER_NAV_ITEMS: NavItem[] = PROVIDER_CATEGORIES.map(
     href: `/${PROVIDER_CATEGORY_ROUTES[category]}`,
     description: `Find Turkish-speaking ${PROVIDER_CATEGORY_PLURAL_LABELS[category].toLowerCase()} near you`,
     icon: PROVIDER_CATEGORY_ICONS[category],
+    group: "Practitioners" as const,
   }),
 );
 
@@ -86,6 +100,7 @@ export const ORGANIZATION_NAV_ITEMS: NavItem[] = ORGANIZATION_TYPES.map(
     href: `/${ORGANIZATION_TYPE_ROUTES[type]}`,
     description: `Browse ${ORGANIZATION_TYPE_PLURAL_LABELS[type].toLowerCase()} across the UK`,
     icon: ORGANIZATION_TYPE_ICONS[type],
+    group: "Places" as const,
   }),
 );
 
@@ -94,6 +109,7 @@ export const NHS_DOCTORS_NAV_ITEM: NavItem = {
   href: "/nhs-doctors",
   description: "Doctors accepting NHS patients",
   icon: ShieldPlus,
+  group: "Specialists",
 };
 
 export const PSYCHIATRISTS_NAV_ITEM: NavItem = {
@@ -101,6 +117,7 @@ export const PSYCHIATRISTS_NAV_ITEM: NavItem = {
   href: "/psychiatrists",
   description: "Doctors specialising in psychiatry",
   icon: PillBottle,
+  group: "Specialists",
 };
 
 export const GYNAECOLOGISTS_NAV_ITEM: NavItem = {
@@ -108,6 +125,7 @@ export const GYNAECOLOGISTS_NAV_ITEM: NavItem = {
   href: "/gynaecologists",
   description: "Doctors specialising in gynaecology",
   icon: Venus,
+  group: "Specialists",
 };
 
 export const TURKEY_REFERRALS_NAV_ITEM: NavItem = {
@@ -117,6 +135,7 @@ export const TURKEY_REFERRALS_NAV_ITEM: NavItem = {
   description:
     "Doctors, dentists and clinics in Turkey recommended for treatment trips",
   icon: Plane,
+  group: "Abroad",
 };
 
 export const DIRECTORY_NAV_ITEMS: NavItem[] = [

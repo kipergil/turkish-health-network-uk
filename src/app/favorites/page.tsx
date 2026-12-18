@@ -70,7 +70,7 @@ export default async function FavoritesPage() {
             <section aria-labelledby="favorite-providers-heading">
               <h2
                 id="favorite-providers-heading"
-                className="text-lg font-semibold"
+                className="text-xl font-semibold sm:text-2xl"
               >
                 Practitioners
               </h2>
@@ -90,7 +90,7 @@ export default async function FavoritesPage() {
             <section aria-labelledby="favorite-organizations-heading">
               <h2
                 id="favorite-organizations-heading"
-                className="text-lg font-semibold"
+                className="text-xl font-semibold sm:text-2xl"
               >
                 Places
               </h2>

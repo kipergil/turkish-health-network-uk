@@ -57,8 +57,13 @@
  * (muted teal) stay on as secondary accents that pair with blue rather
  * than compete with it: --stamp marks eyebrow labels and the "verified"
  * stamp mark, --status-teal and --stamp together cover the NHS-status
- * badges. Every pairing is contrast-checked at 4.5:1+ against
- * --background/--card in both themes. --radius stays flattened (0.3rem)
+ * badges. Verified (WCAG relative luminance, >= 4.5:1): --stamp and
+ * --status-teal as text on --background/--card in both themes; white text
+ * on light-mode --stamp (5.91) and --status-teal (5.10); --background text
+ * on dark-mode --stamp (8.21) and --status-teal (6.29), which is why the
+ * NHS badges switch to dark text in dark mode. Other token pairs
+ * (primary, muted-foreground, etc.) are not covered by this note.
+ * --radius stays flattened (0.3rem)
  * from the "Appointment Card" pass — that was a shape choice, not a
  * colour one, and wasn't part of what came back here.
  */
@@ -81,7 +86,7 @@
   --border: oklch(0.905 0.016 255);
   --input: oklch(0.905 0.016 255);
   --ring: oklch(0.623 0.214 259.815);
-  --stamp: #b7791f;
+  --stamp: #8a5a12;
   --status-teal: #2f7a6b;
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
