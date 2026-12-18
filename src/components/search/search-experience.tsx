@@ -291,7 +291,7 @@ export function SearchExperience({
             />
           ) : (
             <ResultsView mapEntries={mapEntries} totalCount={ukResults.length}>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {ukResults.map((entry) => (
                   <DirectoryResultCard
                     key={`${entry.kind}-${entry.id}`}
@@ -347,7 +347,7 @@ export function SearchExperience({
               description="Try a different name, city or branch."
             />
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {trResults.map((referral) => (
                 <TurkeyReferralResultCard
                   key={referral.id}

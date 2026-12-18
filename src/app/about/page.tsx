@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import { Coffee, HeartPulse, Languages, MapPinned, ShieldCheck } from "lucide-react";
+import {
+  Coffee,
+  HeartPulse,
+  Languages,
+  MapPinned,
+  ShieldCheck,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageBreadcrumbs } from "@/components/shared/page-breadcrumbs";
 import { KOFI_URL, SITE_NAME } from "@/lib/constants/site";
@@ -45,10 +51,10 @@ export default function AboutPage() {
         About {SITE_NAME}
       </h1>
       <p className="text-muted-foreground mt-4">
-        {SITE_NAME} helps Turkish-speaking people across the UK find
-        healthcare providers who speak their language — doctors,
-        dentists, psychologists, physiotherapists, dietitians, clinics,
-        hospitals and pharmacies — whether they need NHS or private care.
+        {SITE_NAME} helps Turkish-speaking people across the UK find healthcare
+        providers who speak their language — doctors, dentists, psychologists,
+        physiotherapists, dietitians, clinics, hospitals and pharmacies —
+        whether they need NHS or private care.
       </p>
       <p className="text-muted-foreground mt-4">
         Navigating a new healthcare system is hard enough without a language
@@ -60,7 +66,7 @@ export default function AboutPage() {
         details like opening hours and accessibility.
       </p>
 
-      <dl className="mt-10 grid gap-6 sm:grid-cols-2">
+      <dl className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
         {VALUES.map(({ icon: Icon, title, description }) => (
           <div key={title} className="border-border rounded-lg border p-4">
             <dt className="flex items-center gap-2 font-semibold">
@@ -84,9 +90,9 @@ export default function AboutPage() {
 
       <h2 className="mt-10 text-lg font-semibold">Support the project</h2>
       <p className="text-muted-foreground mt-2">
-        {SITE_NAME} is free to use, ad-free, and built and maintained in
-        spare time. If it&apos;s helped you or someone you know, a small
-        donation helps cover hosting and keeps the directory growing.
+        {SITE_NAME} is free to use, ad-free, and built and maintained in spare
+        time. If it&apos;s helped you or someone you know, a small donation
+        helps cover hosting and keeps the directory growing.
       </p>
       <Button
         asChild

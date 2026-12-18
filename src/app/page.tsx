@@ -158,7 +158,7 @@ export default async function HomePage() {
             >
               Featured practitioners
             </h2>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {featuredProviders.map((provider) => (
                 <ProviderCard
                   key={provider.id}
@@ -185,7 +185,7 @@ export default async function HomePage() {
           >
             Featured clinics &amp; hospitals
           </h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {featuredOrganizations.map((organization) => (
               <OrganizationCard
                 key={organization.id}
@@ -210,7 +210,7 @@ export default async function HomePage() {
           >
             Explore the network
           </h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Link
               href="/map"
               className="group border-border bg-card hover:border-primary/40 focus-visible:ring-ring/50 flex flex-col justify-between rounded-xl border p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-3 focus-visible:outline-none"

@@ -115,7 +115,7 @@ export default async function TurkeyDoctorsPage({
               >
                 {TURKEY_REFERRAL_KIND_PLURAL_LABELS[kind]}
               </h2>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {group.map((referral) => (
                   <TurkeyReferralCard
                     key={referral.id}
