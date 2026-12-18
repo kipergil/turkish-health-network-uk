@@ -5,9 +5,9 @@ import type { ReviewSummary } from "@/lib/data/reviews";
 import { cn } from "@/lib/utils";
 
 /**
- * Average rating + review count, or an honest "No reviews yet" when a
- * subject has none — shared by provider/organization cards and profile
- * headers so the same trust signal reads the same way everywhere.
+ * Average rating + review count, or nothing when a subject has none —
+ * shared by provider/organization cards and profile headers so the same
+ * trust signal reads the same way everywhere.
  */
 export function RatingSummary({
   summary,
@@ -18,13 +18,8 @@ export function RatingSummary({
   language?: LanguageCode;
   className?: string;
 }) {
-  if (!summary) {
-    return (
-      <span className={cn("text-muted-foreground text-sm", className)}>
-        {t("no_reviews_yet", language)}
-      </span>
-    );
-  }
+  // No reviews yet: show nothing rather than an "empty" message.
+  if (!summary) return null;
 
   return (
     <span className={cn("inline-flex items-center gap-1.5 text-sm", className)}>

@@ -7,6 +7,7 @@ import { LanguageIndicator } from "@/components/shared/language-indicator";
 import { NhsStatusBadge } from "@/components/shared/nhs-status-badge";
 import { OpenStatusIndicator } from "@/components/shared/open-status-indicator";
 import { RatingSummary } from "@/components/shared/rating-summary";
+import { TurkishSpeakingBadge } from "@/components/shared/turkish-speaking-badge";
 import { VerifiedStamp } from "@/components/shared/verified-stamp";
 import {
   ORGANIZATION_TYPE_LABELS,
@@ -31,29 +32,28 @@ export async function OrganizationCard({
 
   return (
     <Card className="hover:border-primary/40 relative h-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-      <CardHeader className="flex-row items-start gap-3 space-y-0">
-        <Avatar className="size-12 shrink-0">
+      <CardHeader className="flex items-start gap-3 space-y-0 sm:gap-4">
+        <Avatar className="bg-muted size-14 shrink-0 rounded-xl after:rounded-xl sm:size-16">
           {organization.images[0] ? (
-            <AvatarImage src={organization.images[0]} alt="" />
+            <AvatarImage
+              src={organization.images[0]}
+              alt=""
+              className="bg-muted rounded-xl object-contain p-1"
+            />
           ) : null}
-          <AvatarFallback className="bg-muted text-muted-foreground">
-            <Building2 className="size-5" aria-hidden="true" />
+          <AvatarFallback className="bg-muted text-muted-foreground rounded-xl">
+            <Building2 className="size-6" aria-hidden="true" />
           </AvatarFallback>
         </Avatar>
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5">
-            <h3 className="truncate text-base leading-snug font-semibold">
-              <Link
-                href={href}
-                className="focus-visible:ring-ring/50 rounded-sm after:absolute after:inset-0 hover:underline focus-visible:ring-3 focus-visible:outline-none"
-              >
-                {organization.name}
-              </Link>
-            </h3>
-            {organization.verified ? (
-              <VerifiedStamp language={language} />
-            ) : null}
-          </div>
+        <div className="min-w-0 flex-1">
+          <h3 className="line-clamp-2 text-base leading-snug font-semibold break-words">
+            <Link
+              href={href}
+              className="focus-visible:ring-ring/50 rounded-sm after:absolute after:inset-0 hover:underline focus-visible:ring-3 focus-visible:outline-none"
+            >
+              {organization.name}
+            </Link>
+          </h3>
           <p className="text-muted-foreground text-sm">
             {ORGANIZATION_TYPE_LABELS[organization.type]} ·{" "}
             {organization.address.city}
@@ -61,19 +61,29 @@ export async function OrganizationCard({
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <NhsStatusBadge status={organization.nhsStatus} language={language} />
+          {organization.turkishSpeakingStaff ? (
+            <TurkishSpeakingBadge language={language} />
+          ) : null}
+          {organization.verified ? <VerifiedStamp language={language} /> : null}
+          <OpenStatusIndicator
+            openingHours={organization.openingHours}
+            language={language}
+          />
+          {organization.languagesSpoken.length > 0 ? (
+            <LanguageIndicator
+              languages={organization.languagesSpoken}
+              className="static ml-auto"
+            />
+          ) : null}
+        </div>
         {reviewSummary ? (
           <RatingSummary summary={reviewSummary} language={language} />
         ) : null}
         <p className="text-foreground/90 line-clamp-2 text-sm">
           {organization.description}
         </p>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <NhsStatusBadge status={organization.nhsStatus} language={language} />
-          <OpenStatusIndicator
-            openingHours={organization.openingHours}
-            language={language}
-          />
-        </div>
         <div className="relative z-10 flex flex-wrap items-center gap-2 border-t pt-3">
           {organization.contact.phone ? (
             <Button
@@ -103,10 +113,6 @@ export async function OrganizationCard({
               {t("contact_directions", language)}
             </a>
           </Button>
-          <LanguageIndicator
-            languages={organization.languagesSpoken}
-            className="static ml-auto"
-          />
         </div>
       </CardContent>
     </Card>

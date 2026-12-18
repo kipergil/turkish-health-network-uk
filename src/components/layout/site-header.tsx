@@ -56,10 +56,10 @@ export async function SiteHeader() {
           <span className="from-primary text-primary-foreground shadow-primary/30 flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br to-blue-700 shadow-sm dark:to-blue-900">
             <HeartPulse className="size-5" aria-hidden="true" />
           </span>
-          <span className="text-foreground truncate text-xs leading-tight font-semibold tracking-tight sm:hidden">
+          <span className="text-foreground truncate text-sm leading-tight font-semibold tracking-tight sm:hidden">
             {SITE_NAME_SHORT}
           </span>
-          <span className="text-foreground hidden text-sm leading-tight font-semibold tracking-tight sm:inline sm:text-base">
+          <span className="text-foreground hidden text-base leading-tight font-semibold tracking-tight sm:inline">
             {SITE_NAME}
           </span>
         </Link>
@@ -74,10 +74,15 @@ export async function SiteHeader() {
             <DropdownMenuContent align="start" className="w-72">
               {DIRECTORY_SECTIONS.map((section) => (
                 <DropdownMenuGroup key={section.group}>
-                  <DropdownMenuLabel>{section.group}</DropdownMenuLabel>
+                  <DropdownMenuLabel className="text-sm font-semibold">
+                    {section.group}
+                  </DropdownMenuLabel>
                   {section.items.map((item) => (
                     <DropdownMenuItem key={item.href} asChild>
-                      <Link href={item.href} className="gap-2.5">
+                      <Link
+                        href={item.href}
+                        className="min-h-9 gap-2.5 text-sm font-medium"
+                      >
                         <item.icon
                           className="text-primary size-4"
                           aria-hidden="true"
@@ -131,7 +136,7 @@ export async function SiteHeader() {
               className="flex w-[min(22rem,100vw)] flex-col gap-0 p-0"
             >
               <SheetHeader className="border-border border-b pb-4">
-                <SheetTitle className="flex items-center gap-2.5 text-left">
+                <SheetTitle className="flex items-center gap-2.5 text-left text-base font-semibold">
                   <span className="from-primary text-primary-foreground flex size-8 items-center justify-center rounded-lg bg-gradient-to-br to-blue-700 dark:to-blue-900">
                     <HeartPulse className="size-4" aria-hidden="true" />
                   </span>
@@ -140,7 +145,7 @@ export async function SiteHeader() {
               </SheetHeader>
 
               <div className="flex-1 overflow-y-auto px-4 py-4">
-                <p className="text-muted-foreground mb-2 px-1 text-xs font-semibold tracking-wide uppercase">
+                <p className="text-muted-foreground mb-2 px-1 text-sm font-semibold">
                   {t("nav_your_account_heading", currentLanguage)}
                 </p>
                 <nav
@@ -151,7 +156,7 @@ export async function SiteHeader() {
                     <SheetClose asChild key={item.href}>
                       <Link
                         href={item.href}
-                        className="border-primary/30 bg-primary/5 hover:bg-primary/10 focus-visible:ring-ring/50 flex items-center gap-3 rounded-lg border px-2.5 py-2.5 text-sm font-medium transition-colors focus-visible:ring-3 focus-visible:outline-none"
+                        className="border-primary/30 bg-primary/5 hover:bg-primary/10 focus-visible:ring-ring/50 flex min-h-11 items-center gap-3 rounded-lg border px-2.5 py-2.5 text-sm font-medium transition-colors focus-visible:ring-3 focus-visible:outline-none"
                       >
                         <item.icon
                           className="text-primary size-4.5"
@@ -163,13 +168,13 @@ export async function SiteHeader() {
                   ))}
                 </nav>
 
-                <p className="text-muted-foreground mb-2 px-1 text-xs font-semibold tracking-wide uppercase">
+                <p className="text-muted-foreground mb-2 px-1 text-sm font-semibold">
                   {t("nav_directory_heading", currentLanguage)}
                 </p>
                 <nav aria-label="Directory" className="flex flex-col gap-4">
                   {DIRECTORY_SECTIONS.map((section) => (
                     <div key={section.group}>
-                      <p className="text-muted-foreground mb-1 px-1 text-xs font-semibold tracking-wide uppercase">
+                      <p className="text-muted-foreground mb-1 px-1 text-sm font-semibold">
                         {section.group}
                       </p>
                       <ul className="flex flex-col gap-1">
@@ -188,7 +193,7 @@ export async function SiteHeader() {
                                   <span className="text-sm font-medium">
                                     {resolveNavLabel(item, currentLanguage)}
                                   </span>
-                                  <span className="text-muted-foreground text-xs leading-snug">
+                                  <span className="text-muted-foreground text-sm leading-snug">
                                     {item.description}
                                   </span>
                                 </span>
@@ -201,7 +206,7 @@ export async function SiteHeader() {
                   ))}
                 </nav>
 
-                <p className="text-muted-foreground mt-6 mb-2 px-1 text-xs font-semibold tracking-wide uppercase">
+                <p className="text-muted-foreground mt-6 mb-2 px-1 text-sm font-semibold">
                   {t("nav_explore_heading", currentLanguage)}
                 </p>
                 <nav aria-label="Explore" className="flex flex-col gap-0.5">
@@ -209,7 +214,7 @@ export async function SiteHeader() {
                     <SheetClose asChild key={item.href}>
                       <Link
                         href={item.href}
-                        className="hover:bg-accent focus-visible:ring-ring/50 flex items-center gap-3 rounded-lg px-2.5 py-2.5 text-sm font-medium transition-colors focus-visible:ring-3 focus-visible:outline-none"
+                        className="hover:bg-accent focus-visible:ring-ring/50 flex min-h-11 items-center gap-3 rounded-lg px-2.5 py-2.5 text-sm font-medium transition-colors focus-visible:ring-3 focus-visible:outline-none"
                       >
                         <item.icon
                           className="text-muted-foreground size-4.5"
@@ -223,7 +228,7 @@ export async function SiteHeader() {
               </div>
 
               <Separator />
-              <div className="text-muted-foreground flex items-start gap-2.5 px-4 py-4 text-xs">
+              <div className="text-muted-foreground flex items-start gap-2.5 px-4 py-4 text-sm">
                 <Phone
                   className="text-primary mt-0.5 size-4 shrink-0"
                   aria-hidden="true"

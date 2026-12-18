@@ -23,20 +23,21 @@ export function TurkeyReferralResultCard({
 }) {
   return (
     <Card className="hover:border-primary/30 relative h-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-      {referral.verified ? (
-        <VerifiedStamp language={language} className="absolute top-3 right-3" />
-      ) : null}
-      <CardHeader className="flex-row items-start gap-3 space-y-0">
-        <Avatar className="size-12 shrink-0">
+      <CardHeader className="flex items-start gap-3 space-y-0 sm:gap-4">
+        <Avatar className="size-14 shrink-0 sm:size-16">
           {referral.photoUrl ? (
-            <AvatarImage src={referral.photoUrl} alt="" />
+            <AvatarImage
+              src={referral.photoUrl}
+              alt=""
+              className="object-cover"
+            />
           ) : null}
-          <AvatarFallback className="bg-muted text-foreground font-medium">
+          <AvatarFallback className="bg-muted text-foreground text-base font-medium">
             {initialsFor(referral.name)}
           </AvatarFallback>
         </Avatar>
-        <div className="min-w-0">
-          <h3 className="text-base leading-snug font-semibold">
+        <div className="min-w-0 flex-1">
+          <h3 className="line-clamp-2 text-base leading-snug font-semibold break-words">
             {referral.title ? `${referral.title} ` : ""}
             {referral.name}
           </h3>
@@ -46,6 +47,11 @@ export function TurkeyReferralResultCard({
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
+        {referral.verified ? (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <VerifiedStamp language={language} />
+          </div>
+        ) : null}
         {referral.affiliation ? (
           <p className="text-muted-foreground line-clamp-2 text-sm">
             {referral.affiliation}

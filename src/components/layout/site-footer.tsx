@@ -22,12 +22,14 @@ export function SiteFooter() {
             <span className="from-primary text-primary-foreground flex size-8 items-center justify-center rounded-lg bg-gradient-to-br to-blue-700 dark:to-blue-900">
               <HeartPulse className="size-4.5" aria-hidden="true" />
             </span>
-            <span className="font-semibold tracking-tight">{SITE_NAME}</span>
+            <span className="text-base font-semibold tracking-tight">
+              {SITE_NAME}
+            </span>
           </Link>
           <p className="text-muted-foreground mt-3 max-w-xs text-sm">
             {SITE_TAGLINE}
           </p>
-          <p className="text-muted-foreground mt-4 text-xs">
+          <p className="text-muted-foreground mt-4 text-sm">
             Medical emergency? Call{" "}
             <a
               href="tel:999"
@@ -48,7 +50,7 @@ export function SiteFooter() {
             href={KOFI_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#FF5E5B] hover:underline"
+            className="mt-4 inline-flex min-h-9 items-center gap-1.5 text-sm font-medium text-[#FF5E5B] hover:underline"
           >
             <Coffee className="size-4" aria-hidden="true" />
             Support this project on Ko-fi
@@ -56,7 +58,7 @@ export function SiteFooter() {
           <button
             type="button"
             data-feedback-open
-            className="text-muted-foreground hover:text-primary mt-2 inline-flex items-center gap-1.5 text-sm font-medium"
+            className="text-muted-foreground hover:text-primary inline-flex min-h-9 items-center gap-1.5 text-sm font-medium"
           >
             <MessageCircle className="size-4" aria-hidden="true" />
             Send feedback
@@ -64,15 +66,15 @@ export function SiteFooter() {
         </div>
 
         <nav aria-label="Practitioners">
-          <h2 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+          <h2 className="text-foreground text-sm font-semibold">
             Practitioners
           </h2>
-          <ul className="mt-3 space-y-2.5 text-sm">
+          <ul className="mt-3 flex flex-col gap-1 text-sm">
             {PROVIDER_NAV_ITEMS.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="text-muted-foreground hover:text-primary transition-colors"
+                  className="text-muted-foreground hover:text-primary inline-flex min-h-9 items-center text-sm font-medium transition-colors"
                 >
                   {item.label}
                 </Link>
@@ -81,7 +83,7 @@ export function SiteFooter() {
             <li>
               <Link
                 href={NHS_DOCTORS_NAV_ITEM.href}
-                className="text-muted-foreground hover:text-primary transition-colors"
+                className="text-muted-foreground hover:text-primary inline-flex min-h-9 items-center text-sm font-medium transition-colors"
               >
                 {NHS_DOCTORS_NAV_ITEM.label}
               </Link>
@@ -89,7 +91,7 @@ export function SiteFooter() {
             <li>
               <Link
                 href={PSYCHIATRISTS_NAV_ITEM.href}
-                className="text-muted-foreground hover:text-primary transition-colors"
+                className="text-muted-foreground hover:text-primary inline-flex min-h-9 items-center text-sm font-medium transition-colors"
               >
                 {PSYCHIATRISTS_NAV_ITEM.label}
               </Link>
@@ -97,7 +99,7 @@ export function SiteFooter() {
             <li>
               <Link
                 href={GYNAECOLOGISTS_NAV_ITEM.href}
-                className="text-muted-foreground hover:text-primary transition-colors"
+                className="text-muted-foreground hover:text-primary inline-flex min-h-9 items-center text-sm font-medium transition-colors"
               >
                 {GYNAECOLOGISTS_NAV_ITEM.label}
               </Link>
@@ -106,15 +108,13 @@ export function SiteFooter() {
         </nav>
 
         <nav aria-label="Places">
-          <h2 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
-            Places
-          </h2>
-          <ul className="mt-3 space-y-2.5 text-sm">
+          <h2 className="text-foreground text-sm font-semibold">Places</h2>
+          <ul className="mt-3 flex flex-col gap-1 text-sm">
             {ORGANIZATION_NAV_ITEMS.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="text-muted-foreground hover:text-primary transition-colors"
+                  className="text-muted-foreground hover:text-primary inline-flex min-h-9 items-center text-sm font-medium transition-colors"
                 >
                   {item.label}
                 </Link>
@@ -123,7 +123,7 @@ export function SiteFooter() {
             <li>
               <Link
                 href={TURKEY_REFERRALS_NAV_ITEM.href}
-                className="text-muted-foreground hover:text-primary transition-colors"
+                className="text-muted-foreground hover:text-primary inline-flex min-h-9 items-center text-sm font-medium transition-colors"
               >
                 {TURKEY_REFERRALS_NAV_ITEM.label}
               </Link>
@@ -132,15 +132,13 @@ export function SiteFooter() {
         </nav>
 
         <nav aria-label="Explore">
-          <h2 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
-            Explore
-          </h2>
-          <ul className="mt-3 space-y-2.5 text-sm">
+          <h2 className="text-foreground text-sm font-semibold">Explore</h2>
+          <ul className="mt-3 flex flex-col gap-1 text-sm">
             {UTILITY_NAV_ITEMS.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="text-muted-foreground hover:text-primary transition-colors"
+                  className="text-muted-foreground hover:text-primary inline-flex min-h-9 items-center text-sm font-medium transition-colors"
                 >
                   {item.label}
                 </Link>
@@ -152,7 +150,7 @@ export function SiteFooter() {
 
       <div className="border-border border-t px-4 py-4 sm:px-6">
         <div className="mx-auto flex max-w-6xl flex-col gap-3">
-          <div className="border-primary/20 bg-primary/5 text-foreground flex items-start gap-2.5 rounded-lg border px-3.5 py-3 text-xs leading-relaxed">
+          <div className="border-primary/20 bg-primary/5 text-foreground flex items-start gap-2.5 rounded-lg border px-3.5 py-3 text-sm leading-relaxed">
             <Info
               className="text-primary mt-0.5 size-4 shrink-0"
               aria-hidden="true"
@@ -179,7 +177,7 @@ export function SiteFooter() {
               </p>
             </div>
           </div>
-          <p className="text-muted-foreground text-xs">
+          <p className="text-muted-foreground text-sm">
             © {year} {SITE_NAME}. Community-maintained, open-source directory.
           </p>
         </div>
