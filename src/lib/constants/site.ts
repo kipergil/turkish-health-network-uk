@@ -11,7 +11,7 @@ export const SITE_DESCRIPTION =
  * that should be replaced before going live.
  */
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.turkishhealthnetwork.uk"
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.turkish-health-uk.xyz"
 ).replace(/\/$/, "");
 
 /** Where the "Support on Ko-fi" links/banner point — the maintainer's own Ko-fi page. */
