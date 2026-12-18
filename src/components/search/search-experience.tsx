@@ -6,13 +6,7 @@ import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { FilterCombobox } from "@/components/filters/filter-combobox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DirectoryResultCard } from "@/components/search/directory-result-card";
 import { TurkeyReferralResultCard } from "@/components/search/turkey-referral-result-card";
@@ -53,21 +47,16 @@ function FilterSelect({
 }) {
   if (options.length === 0) return null;
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <Select value={value} onValueChange={onValueChange}>
-        <SelectTrigger id={id} className="w-48">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={ALL_VALUE}>{allLabel}</SelectItem>
-          {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <FilterCombobox
+        id={id}
+        value={value}
+        onValueChange={onValueChange}
+        allValue={ALL_VALUE}
+        allLabel={allLabel}
+        options={options}
+      />
     </div>
   );
 }
@@ -215,7 +204,8 @@ export function SearchExperience({
       geo: entry.geo,
     }));
 
-  const ukFiltersActive = ukCategory !== ALL_VALUE || ukSpeciality !== ALL_VALUE;
+  const ukFiltersActive =
+    ukCategory !== ALL_VALUE || ukSpeciality !== ALL_VALUE;
   const trFiltersActive = trKind !== ALL_VALUE || trSpeciality !== ALL_VALUE;
 
   return (
@@ -258,7 +248,7 @@ export function SearchExperience({
         </TabsList>
 
         <TabsContent value="uk" className="mt-4 space-y-4">
-          <div className="flex flex-wrap items-end gap-3">
+          <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
             <FilterSelect
               id="filter-uk-category"
               label="Type"
@@ -315,7 +305,7 @@ export function SearchExperience({
         </TabsContent>
 
         <TabsContent value="turkey" className="mt-4 space-y-4">
-          <div className="flex flex-wrap items-end gap-3">
+          <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
             <FilterSelect
               id="filter-tr-kind"
               label="Type"

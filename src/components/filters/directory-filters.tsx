@@ -5,13 +5,7 @@ import { useCallback, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { FilterCombobox } from "@/components/filters/filter-combobox";
 import { LANGUAGE_LABELS, type LanguageCode } from "@/lib/constants/languages";
 import { NHS_STATUS_LABELS, type NhsStatus } from "@/lib/constants/categories";
 import {
@@ -128,153 +122,103 @@ export function DirectoryFilters({
     chips.push({ key: "turkish", label: t("filter_turkish_only", language) });
   }
 
+  const field = "flex min-w-0 flex-col gap-1.5";
+
   return (
     <div>
-      <div className="border-border bg-card grid grid-cols-2 gap-3 rounded-lg border p-4 sm:flex sm:flex-wrap sm:items-end">
+      <div className="border-border bg-card grid grid-cols-1 gap-3 rounded-lg border p-4 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] lg:items-end">
         {specialityOptions && specialityOptions.length > 0 ? (
-          <div className="flex min-w-0 flex-col gap-1.5">
+          <div className={field}>
             <Label htmlFor="filter-speciality">
               {t("filter_speciality", language)}
             </Label>
-            <Select
+            <FilterCombobox
+              id="filter-speciality"
+              language={language}
               value={searchParams.get("speciality") ?? ALL_VALUE}
               onValueChange={(value) => updateParam("speciality", value)}
-            >
-              <SelectTrigger
-                id="filter-speciality"
-                className="w-full data-[size=default]:h-9 sm:w-44"
-              >
-                <SelectValue
-                  placeholder={t("filter_all_specialities", language)}
-                />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL_VALUE}>
-                  {t("filter_all_specialities", language)}
-                </SelectItem>
-                {specialityOptions.map((option) => (
-                  <SelectItem key={option.slug} value={option.slug}>
-                    {option.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              allValue={ALL_VALUE}
+              allLabel={t("filter_all_specialities", language)}
+              options={specialityOptions.map((option) => ({
+                value: option.slug,
+                label: option.name,
+              }))}
+            />
           </div>
         ) : null}
 
-        <div className="flex min-w-0 flex-col gap-1.5">
+        <div className={field}>
           <Label htmlFor="filter-nhs">
             {t("filter_nhs_private", language)}
           </Label>
-          <Select
+          <FilterCombobox
+            id="filter-nhs"
+            language={language}
             value={searchParams.get("nhs") ?? ALL_VALUE}
             onValueChange={(value) => updateParam("nhs", value)}
-          >
-            <SelectTrigger
-              id="filter-nhs"
-              className="w-full data-[size=default]:h-9 sm:w-40"
-            >
-              <SelectValue placeholder={t("filter_all", language)} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL_VALUE}>
-                {t("filter_all", language)}
-              </SelectItem>
-              {(Object.entries(NHS_STATUS_LABELS) as [NhsStatus, string][]).map(
-                ([value]) => (
-                  <SelectItem key={value} value={value}>
-                    {t(nhsKey(value), language)}
-                  </SelectItem>
-                ),
-              )}
-            </SelectContent>
-          </Select>
+            allValue={ALL_VALUE}
+            allLabel={t("filter_all", language)}
+            options={(Object.keys(NHS_STATUS_LABELS) as NhsStatus[]).map(
+              (value) => ({ value, label: t(nhsKey(value), language) }),
+            )}
+          />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-1.5">
+        <div className={field}>
           <Label htmlFor="filter-language">
             {t("filter_language", language)}
           </Label>
-          <Select
+          <FilterCombobox
+            id="filter-language"
+            language={language}
             value={searchParams.get("lang") ?? ALL_VALUE}
             onValueChange={(value) => updateParam("lang", value)}
-          >
-            <SelectTrigger
-              id="filter-language"
-              className="w-full data-[size=default]:h-9 sm:w-40"
-            >
-              <SelectValue placeholder={t("filter_any_language", language)} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL_VALUE}>
-                {t("filter_any_language", language)}
-              </SelectItem>
-              {languageOptions.map((code) => (
-                <SelectItem key={code} value={code}>
-                  {LANGUAGE_LABELS[code]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            allValue={ALL_VALUE}
+            allLabel={t("filter_any_language", language)}
+            options={languageOptions.map((code) => ({
+              value: code,
+              label: LANGUAGE_LABELS[code],
+            }))}
+          />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-1.5">
+        <div className={field}>
           <Label htmlFor="filter-insurance">
             {t("filter_insurance", language)}
           </Label>
-          <Select
+          <FilterCombobox
+            id="filter-insurance"
+            language={language}
             value={searchParams.get("insurance") ?? ALL_VALUE}
             onValueChange={(value) => updateParam("insurance", value)}
-          >
-            <SelectTrigger
-              id="filter-insurance"
-              className="w-full data-[size=default]:h-9 sm:w-44"
-            >
-              <SelectValue placeholder={t("filter_any_insurance", language)} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL_VALUE}>
-                {t("filter_any_insurance", language)}
-              </SelectItem>
-              {insuranceOptions.map((option) => (
-                <SelectItem key={option.slug} value={option.slug}>
-                  {option.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            allValue={ALL_VALUE}
+            allLabel={t("filter_any_insurance", language)}
+            options={insuranceOptions.map((option) => ({
+              value: option.slug,
+              label: option.name,
+            }))}
+          />
         </div>
 
         {sortOptions && sortOptions.length > 0 ? (
-          <div className="flex min-w-0 flex-col gap-1.5">
+          <div className={field}>
             <Label htmlFor="filter-sort">{t("filter_sort_by", language)}</Label>
-            <Select
+            <FilterCombobox
+              id="filter-sort"
+              language={language}
               value={searchParams.get("sort") ?? ALL_VALUE}
               onValueChange={(value) => updateParam("sort", value)}
-            >
-              <SelectTrigger
-                id="filter-sort"
-                className="w-full data-[size=default]:h-9 sm:w-44"
-              >
-                <SelectValue
-                  placeholder={t("filter_default_order", language)}
-                />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL_VALUE}>
-                  {t("filter_default_order", language)}
-                </SelectItem>
-                {sortOptions.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              allValue={ALL_VALUE}
+              allLabel={t("filter_default_order", language)}
+              options={sortOptions.map((option) => ({
+                value: option.value,
+                label: option.label,
+              }))}
+            />
           </div>
         ) : null}
 
-        <div className="col-span-2 flex h-9 items-center gap-2 sm:col-span-1">
+        <div className="flex h-9 items-center gap-2 sm:col-span-2 lg:col-span-1">
           <Checkbox
             id="filter-turkish"
             checked={searchParams.get("turkish") === "1"}
@@ -289,7 +233,7 @@ export function DirectoryFilters({
           <Button
             variant="ghost"
             size="sm"
-            className="col-span-2 sm:col-span-1"
+            className="w-full sm:col-span-2 lg:col-span-1 lg:w-auto"
             onClick={() => router.replace(pathname, { scroll: false })}
           >
             {t("filter_clear", language)}

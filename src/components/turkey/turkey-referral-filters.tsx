@@ -4,13 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { FilterCombobox } from "@/components/filters/filter-combobox";
 import { DEFAULT_LANGUAGE, type LanguageCode } from "@/lib/i18n/languages";
 import { t } from "@/lib/i18n/messages";
 import {
@@ -63,65 +57,45 @@ export function TurkeyReferralFilters({
 
   return (
     <div>
-      <div className="border-border bg-card grid grid-cols-2 gap-3 rounded-lg border p-4 sm:flex sm:flex-wrap sm:items-end">
+      <div className="border-border bg-card grid grid-cols-1 gap-3 rounded-lg border p-4 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] lg:items-end">
         <div className="flex min-w-0 flex-col gap-1.5">
           <Label htmlFor="filter-turkey-speciality">
             {t("filter_speciality", language)}
           </Label>
-          <Select
+          <FilterCombobox
+            id="filter-turkey-speciality"
+            language={language}
             value={searchParams.get("speciality") ?? ALL_VALUE}
             onValueChange={(value) => updateParam("speciality", value)}
-          >
-            <SelectTrigger
-              id="filter-turkey-speciality"
-              className="w-full sm:w-56"
-            >
-              <SelectValue
-                placeholder={t("filter_all_specialities", language)}
-              />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL_VALUE}>
-                {t("filter_all_specialities", language)}
-              </SelectItem>
-              {specialityOptions.map((speciality) => (
-                <SelectItem key={speciality} value={speciality}>
-                  {speciality}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            allValue={ALL_VALUE}
+            allLabel={t("filter_all_specialities", language)}
+            options={specialityOptions.map((speciality) => ({
+              value: speciality,
+              label: speciality,
+            }))}
+          />
         </div>
 
         <div className="flex min-w-0 flex-col gap-1.5">
           <Label htmlFor="filter-turkey-city">
             {t("filter_city", language)}
           </Label>
-          <Select
+          <FilterCombobox
+            id="filter-turkey-city"
+            language={language}
             value={searchParams.get("city") ?? ALL_VALUE}
             onValueChange={(value) => updateParam("city", value)}
-          >
-            <SelectTrigger id="filter-turkey-city" className="w-full sm:w-44">
-              <SelectValue placeholder={t("filter_all_cities", language)} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL_VALUE}>
-                {t("filter_all_cities", language)}
-              </SelectItem>
-              {cityOptions.map((city) => (
-                <SelectItem key={city} value={city}>
-                  {city}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            allValue={ALL_VALUE}
+            allLabel={t("filter_all_cities", language)}
+            options={cityOptions.map((city) => ({ value: city, label: city }))}
+          />
         </div>
 
         {hasActiveFilters ? (
           <Button
             variant="ghost"
             size="sm"
-            className="col-span-2 sm:col-span-1"
+            className="w-full sm:col-span-2 lg:col-span-1 lg:w-auto"
             onClick={() => router.replace(pathname, { scroll: false })}
           >
             {t("filter_clear", language)}

@@ -76,6 +76,8 @@ const en = {
   filter_city: "City",
   filter_all_cities: "All cities",
   filter_clear: "Clear filters",
+  filter_search: "Search…",
+  filter_no_results: "No results found",
   filter_active: "Active filters",
   filter_remove: "Remove filter",
 } as const;
@@ -145,6 +147,8 @@ const tr: Record<keyof typeof en, string> = {
   filter_city: "Şehir",
   filter_all_cities: "Tüm şehirler",
   filter_clear: "Filtreleri temizle",
+  filter_search: "Ara…",
+  filter_no_results: "Sonuç bulunamadı",
   filter_active: "Etkin filtreler",
   filter_remove: "Filtreyi kaldır",
 };
