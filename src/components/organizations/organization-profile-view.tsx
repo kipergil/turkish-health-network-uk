@@ -316,6 +316,7 @@ export async function OrganizationProfileView({
           <LocationPreview
             label={`${organization.name}, ${organization.address.city}`}
             placeQuery={location.placeQuery}
+            geo={organization.geo}
           />
         </aside>
       </div>

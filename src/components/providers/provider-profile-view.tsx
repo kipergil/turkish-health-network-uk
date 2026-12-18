@@ -319,6 +319,7 @@ export async function ProviderProfileView({
             <LocationPreview
               label={`${primaryOrganization.name}, ${primaryOrganization.address.city}`}
               placeQuery={placeQueryFor(primaryOrganization)}
+              geo={primaryOrganization.geo}
             />
           ) : null}
         </aside>
