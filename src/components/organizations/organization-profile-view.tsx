@@ -21,6 +21,9 @@ import {
 } from "@/components/shared/profile-header";
 import { ProfilePhoto } from "@/components/shared/profile-photo";
 import { ShareButton } from "@/components/shared/share-button";
+import { SITE_URL } from "@/lib/constants/site";
+import { t } from "@/lib/i18n/messages";
+import { buildShareData } from "@/lib/share";
 import { ProviderCard } from "@/components/providers/provider-card";
 import { ReviewForm } from "@/components/reviews/review-form";
 import { ReviewList } from "@/components/reviews/review-list";
@@ -147,7 +150,21 @@ export async function OrganizationProfileView({
               initialFavorited={alreadyFavorited}
               language={language}
             />
-            <ShareButton title={organization.name} language={language} />
+            <ShareButton
+              data={buildShareData({
+                title: organization.name,
+                subtitleParts: [
+                  ORGANIZATION_TYPE_LABELS[organization.type],
+                  t(`nhs_status_${organization.nhsStatus}`, language),
+                ],
+                address: organization.address,
+                contact: organization.contact,
+                path: profilePath,
+                siteUrl: SITE_URL,
+                imageUrl: organization.images[0],
+              })}
+              language={language}
+            />
             <ChangeRequestDialog
               subjectKind="organization"
               subjectId={organization.id}
