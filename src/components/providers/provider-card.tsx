@@ -4,11 +4,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { LanguageIndicator } from "@/components/shared/language-indicator";
 import { NhsStatusBadge } from "@/components/shared/nhs-status-badge";
 import { RatingSummary } from "@/components/shared/rating-summary";
 import { TurkishSpeakingBadge } from "@/components/shared/turkish-speaking-badge";
-import { VerifiedStamp } from "@/components/shared/verified-stamp";
 import {
   PROVIDER_CATEGORY_LABELS,
   PROVIDER_CATEGORY_ROUTES,
@@ -38,7 +36,6 @@ export async function ProviderCard({
 
   const visibleSpecialities = specialities.slice(0, 2);
   const hiddenSpecialities = specialities.slice(2);
-  const hasLanguages = provider.languagesSpoken.length > 0;
 
   return (
     <Card className="hover:border-primary/40 relative h-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
@@ -78,7 +75,6 @@ export async function ProviderCard({
           {provider.turkishSpeaking ? (
             <TurkishSpeakingBadge language={language} />
           ) : null}
-          {provider.verified ? <VerifiedStamp language={language} /> : null}
           {visibleSpecialities.map((speciality) => (
             <Badge
               key={speciality.id}
@@ -96,12 +92,6 @@ export async function ProviderCard({
             >
               +{hiddenSpecialities.length}
             </Badge>
-          ) : null}
-          {hasLanguages ? (
-            <LanguageIndicator
-              languages={provider.languagesSpoken}
-              className="static ml-auto"
-            />
           ) : null}
         </div>
         {reviewSummary ? (

@@ -3,12 +3,10 @@ import { Building2, Navigation, Phone } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { LanguageIndicator } from "@/components/shared/language-indicator";
 import { NhsStatusBadge } from "@/components/shared/nhs-status-badge";
 import { OpenStatusIndicator } from "@/components/shared/open-status-indicator";
 import { RatingSummary } from "@/components/shared/rating-summary";
 import { TurkishSpeakingBadge } from "@/components/shared/turkish-speaking-badge";
-import { VerifiedStamp } from "@/components/shared/verified-stamp";
 import {
   ORGANIZATION_TYPE_LABELS,
   ORGANIZATION_TYPE_ROUTES,
@@ -66,17 +64,10 @@ export async function OrganizationCard({
           {organization.turkishSpeakingStaff ? (
             <TurkishSpeakingBadge language={language} />
           ) : null}
-          {organization.verified ? <VerifiedStamp language={language} /> : null}
           <OpenStatusIndicator
             openingHours={organization.openingHours}
             language={language}
           />
-          {organization.languagesSpoken.length > 0 ? (
-            <LanguageIndicator
-              languages={organization.languagesSpoken}
-              className="static ml-auto"
-            />
-          ) : null}
         </div>
         {reviewSummary ? (
           <RatingSummary summary={reviewSummary} language={language} />

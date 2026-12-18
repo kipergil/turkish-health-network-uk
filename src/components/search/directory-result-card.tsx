@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Building2, User } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { LanguageIndicator } from "@/components/shared/language-indicator";
 import { TurkishSpeakingBadge } from "@/components/shared/turkish-speaking-badge";
 import { Badge } from "@/components/ui/badge";
 import { NhsStatusBadge } from "@/components/shared/nhs-status-badge";
@@ -56,12 +55,6 @@ export function DirectoryResultCard({
             <Badge variant="outline" className="h-6 text-xs">
               +{hiddenCount}
             </Badge>
-          ) : null}
-          {entry.languagesSpoken.length > 0 ? (
-            <LanguageIndicator
-              languages={entry.languagesSpoken}
-              className="static ml-auto"
-            />
           ) : null}
         </div>
         <p className="text-foreground/90 line-clamp-2 text-sm">
