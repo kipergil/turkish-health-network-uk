@@ -74,7 +74,7 @@ export default async function FavoritesPage() {
               >
                 Practitioners
               </h2>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {providers.map((provider) => (
                   <ProviderCard
                     key={provider.id}
@@ -94,7 +94,7 @@ export default async function FavoritesPage() {
               >
                 Places
               </h2>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {organizations.map((organization) => (
                   <OrganizationCard
                     key={organization.id}

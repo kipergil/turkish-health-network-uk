@@ -177,8 +177,8 @@ export async function OrganizationProfileView({
         }
       />
 
-      <div className="mt-8 grid gap-8 md:grid-cols-3">
-        <div className="space-y-8 md:col-span-2">
+      <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
+        <div className="min-w-0 space-y-8 md:col-span-2">
           <section aria-labelledby="about-heading">
             <h2 id="about-heading" className="text-xl font-semibold">
               About
@@ -222,7 +222,7 @@ export async function OrganizationProfileView({
               <h2 id="practitioners-heading" className="text-xl font-semibold">
                 Practitioners here
               </h2>
-              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+              <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {providers.map((provider) => (
                   <ProviderCard
                     key={provider.id}
@@ -235,7 +235,7 @@ export async function OrganizationProfileView({
           )}
         </div>
 
-        <aside className="space-y-4 md:sticky md:top-24 md:self-start">
+        <aside className="min-w-0 space-y-4 md:sticky md:top-24 md:self-start">
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Contact</CardTitle>

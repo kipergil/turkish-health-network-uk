@@ -102,7 +102,7 @@ export async function OrganizationTypeView({
       ) : (
         <div className="mt-4">
           <ResultsView mapEntries={mapEntries} totalCount={filtered.length}>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((organization) => (
                 <OrganizationCard
                   key={organization.id}

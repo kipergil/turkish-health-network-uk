@@ -162,7 +162,7 @@ export function ShareButton({
           </div>
         </div>
 
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <Button asChild className="h-11 sm:h-10">
             <a
               href={`https://wa.me/?text=${encodeURIComponent(whatsapp)}`}

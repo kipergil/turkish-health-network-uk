@@ -60,7 +60,7 @@ export function SuggestionForm() {
         <Input id="suggest-name" name="name" required />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="suggest-category">Speciality / category</Label>
           <Input id="suggest-category" name="categoryText" />
@@ -71,7 +71,7 @@ export function SuggestionForm() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="suggest-phone">Phone</Label>
           <Input id="suggest-phone" name="phone" type="tel" />
