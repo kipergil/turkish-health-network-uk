@@ -76,7 +76,7 @@ export default async function RootLayout({
             defer
             src="https://cloud.umami.is/script.js"
             data-website-id="1d35ea48-555f-4cbd-9ba6-283cf74f6d01"
-            data-domains="turkish-health-network-uk.vercel.app"
+            data-domains="www.turkish-health-uk.xyz,turkish-health-uk.xyz"
           />
           {/*
             Feedback widget. Same literal-<head>-script approach as Umami
