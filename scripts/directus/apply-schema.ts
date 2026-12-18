@@ -44,7 +44,7 @@ import {
  */
 const GROUP_NAME = "health";
 const GROUP_NOTE =
-  "Turkish Health Network UK — directory + member-feature collections";
+  "Turkish Health UK — directory + member-feature collections";
 
 const DIRECTUS_URL = process.env.DIRECTUS_URL;
 const DIRECTUS_TOKEN = process.env.DIRECTUS_TOKEN;

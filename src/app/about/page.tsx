@@ -7,7 +7,7 @@ import { KOFI_URL, SITE_NAME } from "@/lib/constants/site";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "About Turkish Health Network UK — a community-maintained, open-source directory of Turkish-speaking healthcare across the United Kingdom.",
+    "About Turkish Health UK — a community-maintained, open-source directory of Turkish-speaking healthcare across the United Kingdom.",
 };
 
 const VALUES = [

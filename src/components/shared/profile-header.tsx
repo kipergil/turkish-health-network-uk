@@ -14,8 +14,8 @@ import { t } from "@/lib/i18n/messages";
 import type { ReviewSummary } from "@/lib/data/reviews";
 import type { OpeningHoursEntry } from "@/lib/schemas/common";
 
-// Same flag set as LanguageIndicator (cards), kept local so both profile
-// pages share one chip row.
+// Flag per language for the profile chip row (languages are shown on detail
+// pages only, not on cards).
 const LANGUAGE_FLAGS: Record<LanguageCode, string> = {
   en: "🇬🇧",
   tr: "🇹🇷",
