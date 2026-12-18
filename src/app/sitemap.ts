@@ -17,6 +17,7 @@ const STATIC_ROUTES = [
   "/search",
   "/insurance",
   "/about",
+  "/terms",
   "/nhs-doctors",
   "/psychiatrists",
   "/gynaecologists",

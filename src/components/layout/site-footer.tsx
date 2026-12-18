@@ -9,6 +9,7 @@ import {
   GYNAECOLOGISTS_NAV_ITEM,
   TURKEY_REFERRALS_NAV_ITEM,
 } from "@/lib/constants/nav";
+import { Button } from "@/components/ui/button";
 import { KOFI_URL, SITE_NAME, SITE_TAGLINE } from "@/lib/constants/site";
 
 export function SiteFooter() {
@@ -46,23 +47,23 @@ export function SiteFooter() {
             </a>
             .
           </p>
-          <a
-            href={KOFI_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 inline-flex min-h-9 items-center gap-1.5 text-sm font-medium text-[#FF5E5B] hover:underline"
-          >
-            <Coffee className="size-4" aria-hidden="true" />
-            Support this project on Ko-fi
-          </a>
-          <button
-            type="button"
-            data-feedback-open
-            className="text-muted-foreground hover:text-primary inline-flex min-h-9 items-center gap-1.5 text-sm font-medium"
-          >
-            <MessageCircle className="size-4" aria-hidden="true" />
-            Send feedback
-          </button>
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            <Button asChild variant="outline" size="sm">
+              <a href={KOFI_URL} target="_blank" rel="noopener noreferrer">
+                <Coffee className="size-4 text-[#FF5E5B]" aria-hidden="true" />
+                Support on Ko-fi
+              </a>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-feedback-open
+            >
+              <MessageCircle className="size-4" aria-hidden="true" />
+              Send feedback
+            </Button>
+          </div>
         </div>
 
         <nav aria-label="Practitioners">
@@ -157,28 +158,31 @@ export function SiteFooter() {
             />
             <div className="space-y-2">
               <p>
-                Bu sitede yer alan bilgiler yapay zekâ (AI) desteğiyle
-                derlenmiştir ve yalnızca genel bilgilendirme amacı taşır.
-                Randevu almadan veya herhangi bir sağlık hizmetinden
-                yararlanmadan önce, lütfen ilgili doktor, klinik, hastane veya
-                kurumla doğrudan iletişime geçerek bilgilerin doğruluğunu ve
-                güncelliğini teyit ediniz. {SITE_NAME}, sitede yer alan
-                bilgilerin doğruluğundan, eksiksizliğinden veya güncelliğinden
-                sorumlu tutulamaz.
+                Bu sitedeki tüm kişi ve kurumlar, arkadaş tavsiyelerinden
+                (WhatsApp) derlenmiştir ve doğrulanmamıştır. Site tıbbi tavsiye
+                değildir ve hiçbir kişi veya kurum için tavsiye anlamına gelmez;
+                lütfen kendi araştırmanızı yapın ve buradaki bilgilere
+                güvenmeyin.
               </p>
               <p className="border-primary/15 border-t pt-2">
-                The information on this site has been compiled with the help of
-                AI and is provided for general informational purposes only.
-                Before booking an appointment or using any healthcare service,
-                please contact the relevant doctor, clinic, hospital or
-                organisation directly to confirm its accuracy and currency.{" "}
-                {SITE_NAME} accepts no responsibility for the accuracy,
-                completeness or currency of this information.
+                Every listing comes from friends&apos; recommendations shared on
+                WhatsApp and has not been verified. This site is not medical
+                advice or a recommendation of anyone listed. Do your own
+                research and do not rely on anything written here.{" "}
+                <Link
+                  href="/terms"
+                  className="text-primary font-medium underline"
+                >
+                  Terms &amp; disclaimer
+                </Link>
               </p>
             </div>
           </div>
           <p className="text-muted-foreground text-sm">
-            © {year} {SITE_NAME}. Community-maintained, open-source directory.
+            © {year} {SITE_NAME}. Community-maintained, open-source directory.{" "}
+            <Link href="/terms" className="hover:text-primary underline">
+              Terms &amp; disclaimer
+            </Link>
           </p>
         </div>
       </div>
