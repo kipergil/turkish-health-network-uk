@@ -99,7 +99,7 @@ export default async function RootLayout({
             defer
             src="https://kipergil.github.io/feedback/feedback.js?v=1"
             data-endpoint="https://directus-kips-u25134.vm.elestio.app"
-            data-app="Turkish Health Network UK"
+            data-app="Turkish Health UK"
             data-trigger="none"
           />
         </head>

@@ -56,7 +56,7 @@ const flows: FlowDef[] = [
     collection: "listing_suggestions",
     subject: "New listing suggestion: {{$trigger.payload.name}}",
     body: `
-      <p>A new listing suggestion was submitted on Turkish Health Network UK.</p>
+      <p>A new listing suggestion was submitted on Turkish Health UK.</p>
       <ul>
         <li><strong>Kind:</strong> {{$trigger.payload.kind}}</li>
         <li><strong>Name:</strong> {{$trigger.payload.name}}</li>
@@ -78,7 +78,7 @@ const flows: FlowDef[] = [
     collection: "reviews",
     subject: "New review submitted ({{$trigger.payload.subjectKind}})",
     body: `
-      <p>A new review was submitted on Turkish Health Network UK and is pending moderation.</p>
+      <p>A new review was submitted on Turkish Health UK and is pending moderation.</p>
       <ul>
         <li><strong>Subject kind:</strong> {{$trigger.payload.subjectKind}}</li>
         <li><strong>Subject id:</strong> {{$trigger.payload.subjectId}}</li>
@@ -98,7 +98,7 @@ const flows: FlowDef[] = [
     subject:
       "Change request ({{$trigger.payload.action}}): {{$trigger.payload.subjectKind}} {{$trigger.payload.subjectId}}",
     body: `
-      <p>A visitor reported an issue with a listing on Turkish Health Network UK.</p>
+      <p>A visitor reported an issue with a listing on Turkish Health UK.</p>
       <ul>
         <li><strong>Action requested:</strong> {{$trigger.payload.action}}</li>
         <li><strong>Subject:</strong> {{$trigger.payload.subjectKind}} — {{$trigger.payload.subjectId}}</li>

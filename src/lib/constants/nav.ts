@@ -181,7 +181,7 @@ export const UTILITY_NAV_ITEMS: NavItem[] = [
     label: "About",
     labelKey: "nav_about",
     href: "/about",
-    description: "About Turkish Health Network UK",
+    description: "About Turkish Health UK",
     icon: Info,
   },
 ];
@@ -226,7 +226,7 @@ export const PRIMARY_NAV_ITEMS: NavItem[] = [
   {
     label: "Home",
     href: "/",
-    description: "Turkish Health Network UK",
+    description: "Turkish Health UK",
     icon: ShieldCheck,
   },
   ...DIRECTORY_NAV_ITEMS,

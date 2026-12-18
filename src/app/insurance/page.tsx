@@ -6,7 +6,7 @@ import { getAllInsurances } from "@/lib/data";
 export const metadata: Metadata = {
   title: "Insurance",
   description:
-    "Private health insurers, cash plans and NHS schemes accepted by doctors, dentists, clinics and hospitals in the Turkish Health Network UK.",
+    "Private health insurers, cash plans and NHS schemes accepted by doctors, dentists, clinics and hospitals on Turkish Health UK.",
 };
 
 export default async function InsurancePage() {

@@ -225,7 +225,7 @@ export function SearchExperience({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search by name, speciality, city or language…"
-            aria-label="Search the Turkish Health Network directory"
+            aria-label="Search the Turkish Health UK directory"
             className="pl-9"
             autoFocus
           />

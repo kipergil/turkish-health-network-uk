@@ -1,4 +1,4 @@
-# Turkish Health Network UK
+# Turkish Health UK
 
 A directory of Turkish-speaking healthcare providers across the United
 Kingdom — doctors, dentists, psychologists, physiotherapists, dietitians, clinics, hospitals and

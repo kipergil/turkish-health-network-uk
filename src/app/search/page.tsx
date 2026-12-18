@@ -7,7 +7,7 @@ import { getCurrentLanguage } from "@/lib/i18n/current-language";
 export const metadata: Metadata = {
   title: "Search",
   description:
-    "Search the whole Turkish Health Network UK directory of doctors, dentists, psychologists, physiotherapists, dietitians, clinics, hospitals and pharmacies, plus recommended doctors and clinics in Turkey.",
+    "Search the whole Turkish Health UK directory of doctors, dentists, psychologists, physiotherapists, dietitians, clinics, hospitals and pharmacies, plus recommended doctors and clinics in Turkey.",
 };
 
 export default async function SearchPage({

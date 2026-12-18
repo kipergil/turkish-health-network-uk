@@ -256,7 +256,7 @@ export function NetworkMap({
         ref={containerRef}
         className="size-full"
         role="application"
-        aria-label="Map of Turkish Health Network providers and organizations"
+        aria-label="Map of Turkish Health UK providers and organizations"
       />
       <Button
         type="button"

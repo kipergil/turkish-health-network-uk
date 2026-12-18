@@ -45,7 +45,7 @@ export function QuickSearchForm({
           placeholder={
             compact ? "Search…" : "Search doctors, dentists, clinics…"
           }
-          aria-label="Search the Turkish Health Network directory"
+          aria-label="Search the Turkish Health UK directory"
           className={cn("pl-9", value.length > 0 && "pr-8")}
         />
         {value.length > 0 && (
