@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { MapPin } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { CardActions } from "@/components/shared/card-actions";
 import { CardPhoto } from "@/components/shared/card-photo";
@@ -10,12 +9,12 @@ import { TurkishSpeakingBadge } from "@/components/shared/turkish-speaking-badge
 import { VerifiedStamp } from "@/components/shared/verified-stamp";
 import { PROVIDER_CATEGORY_ROUTES } from "@/lib/constants/categories";
 import { getOrganizationsByIds, getReviewSummary } from "@/lib/data";
-import { hasKnownLocation } from "@/components/shared/location-preview";
 import { getCurrentLanguage } from "@/lib/i18n/current-language";
 import { initialsFor } from "@/lib/initials";
 import {
   areaLabel,
   capitalize,
+  hasSpecificRole,
   practitionerRole,
   providerDisplayName,
 } from "@/lib/profile-labels";
@@ -23,9 +22,10 @@ import type { Provider } from "@/lib/schemas/provider";
 import type { Speciality } from "@/lib/schemas/speciality";
 
 /**
- * A provider as it appears in a listing. Carries enough to choose between
- * results without opening each one: what they do, where they practise, NHS
- * or private, and a way to call.
+ * A provider as it appears in a listing: what they do, where they practise,
+ * and whether they see NHS or private patients. Deliberately few labels;
+ * the Verified mark sits alone in the top corner so it reads as a mark on
+ * the record rather than one more tag. Contact actions are on the profile.
  */
 export async function ProviderCard({
   provider,
@@ -43,12 +43,11 @@ export async function ProviderCard({
   const primaryOrganization = organizations[0];
   const name = providerDisplayName(provider);
   const role = capitalize(practitionerRole(provider, language));
-  const phone = provider.contact.phone ?? primaryOrganization?.contact.phone;
-  const website =
-    provider.contact.website ?? primaryOrganization?.contact.website;
-
-  const visibleSpecialities = specialities.slice(0, 2);
-  const hiddenSpecialities = specialities.slice(2);
+  // "Gynaecologist" already says the speciality; a plain "Doctor" does not,
+  // so only then are the speciality names added to the line.
+  const roleLine = hasSpecificRole(provider)
+    ? role
+    : [role, ...specialities.slice(0, 2).map((item) => item.name)].join(" · ");
 
   return (
     <Card className="hover:border-primary/40 relative h-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
@@ -68,56 +67,33 @@ export async function ProviderCard({
             </Link>
           </h3>
           <p className="text-muted-foreground line-clamp-2 text-sm">
-            {role}
-            {primaryOrganization ? ` · ${primaryOrganization.name}` : ""}
+            {roleLine}
           </p>
           {primaryOrganization ? (
-            <p className="text-muted-foreground mt-0.5 flex items-center gap-1 text-sm">
-              <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-              {areaLabel(primaryOrganization.address)}
+            <p className="text-muted-foreground mt-0.5 flex items-start gap-1 text-sm">
+              <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+              <span className="line-clamp-2">
+                {primaryOrganization.name} ·{" "}
+                {areaLabel(primaryOrganization.address)}
+              </span>
             </p>
           ) : null}
         </div>
+        {provider.verified ? (
+          <VerifiedStamp language={language} className="mt-0.5" />
+        ) : null}
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
-          {provider.verified ? <VerifiedStamp language={language} /> : null}
           <NhsStatusBadge status={provider.nhsStatus} language={language} />
           {provider.turkishSpeaking ? (
             <TurkishSpeakingBadge language={language} />
-          ) : null}
-          {visibleSpecialities.map((speciality) => (
-            <Badge
-              key={speciality.id}
-              variant="outline"
-              className="h-6 text-xs"
-            >
-              {speciality.name}
-            </Badge>
-          ))}
-          {hiddenSpecialities.length > 0 ? (
-            <Badge
-              variant="outline"
-              className="h-6 text-xs"
-              title={hiddenSpecialities.map((item) => item.name).join(", ")}
-            >
-              +{hiddenSpecialities.length}
-            </Badge>
           ) : null}
         </div>
         {reviewSummary ? (
           <RatingSummary summary={reviewSummary} language={language} />
         ) : null}
-        <CardActions
-          phone={phone}
-          website={website}
-          geo={
-            primaryOrganization && hasKnownLocation(primaryOrganization.geo)
-              ? primaryOrganization.geo
-              : undefined
-          }
-          language={language}
-        />
+        <CardActions language={language} />
       </CardContent>
     </Card>
   );

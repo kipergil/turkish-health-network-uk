@@ -35,6 +35,7 @@ export interface DirectoryEntry {
   languagesSpoken: LanguageCode[];
   turkishSpeaking: boolean;
   nhsStatus: NhsStatus;
+  verified: boolean;
 }
 
 export async function getDirectoryEntries(): Promise<DirectoryEntry[]> {
@@ -73,6 +74,7 @@ export async function getDirectoryEntries(): Promise<DirectoryEntry[]> {
       languagesSpoken: provider.languagesSpoken,
       turkishSpeaking: provider.turkishSpeaking,
       nhsStatus: provider.nhsStatus,
+      verified: provider.verified,
     };
   });
 
@@ -91,6 +93,7 @@ export async function getDirectoryEntries(): Promise<DirectoryEntry[]> {
       languagesSpoken: organization.languagesSpoken,
       turkishSpeaking: organization.turkishSpeakingStaff,
       nhsStatus: organization.nhsStatus,
+      verified: organization.verified,
     }),
   );
 
