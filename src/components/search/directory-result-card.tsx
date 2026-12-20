@@ -2,9 +2,9 @@ import Link from "next/link";
 import { Building2, User } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { TurkishSpeakingBadge } from "@/components/shared/turkish-speaking-badge";
-import { Badge } from "@/components/ui/badge";
 import { CardViewLink } from "@/components/shared/card-view-link";
 import { NhsStatusBadge } from "@/components/shared/nhs-status-badge";
+import { VerifiedStamp } from "@/components/shared/verified-stamp";
 import { DEFAULT_LANGUAGE, type LanguageCode } from "@/lib/i18n/languages";
 import type { DirectoryEntry } from "@/lib/directory";
 
@@ -16,8 +16,12 @@ export function DirectoryResultCard({
   language?: LanguageCode;
 }) {
   const Icon = entry.kind === "provider" ? User : Building2;
-  const visibleSpecialities = entry.specialities.slice(0, 2);
-  const hiddenCount = entry.specialities.length - visibleSpecialities.length;
+  // Specialities read as part of the subtitle, not as more tags.
+  const subtitle = [
+    entry.categoryLabel,
+    ...entry.specialities.slice(0, 2),
+    entry.city,
+  ].join(" · ");
 
   return (
     <Card className="hover:border-primary/30 relative h-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
@@ -36,26 +40,19 @@ export function DirectoryResultCard({
               {entry.name}
             </Link>
           </h3>
-          <p className="text-muted-foreground text-sm">
-            {entry.categoryLabel} · {entry.city}
+          <p className="text-muted-foreground line-clamp-2 text-sm">
+            {subtitle}
           </p>
         </div>
+        {entry.verified ? (
+          <VerifiedStamp language={language} className="mt-0.5" />
+        ) : null}
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="flex flex-wrap items-center gap-1.5">
           <NhsStatusBadge status={entry.nhsStatus} language={language} />
           {entry.turkishSpeaking ? (
             <TurkishSpeakingBadge language={language} />
-          ) : null}
-          {visibleSpecialities.map((name) => (
-            <Badge key={name} variant="outline" className="h-6 text-xs">
-              {name}
-            </Badge>
-          ))}
-          {hiddenCount > 0 ? (
-            <Badge variant="outline" className="h-6 text-xs">
-              +{hiddenCount}
-            </Badge>
           ) : null}
         </div>
         <p className="text-foreground/90 line-clamp-2 text-sm">

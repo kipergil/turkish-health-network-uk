@@ -3,7 +3,6 @@ import { Building2, MapPin } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { CardActions } from "@/components/shared/card-actions";
 import { CardPhoto } from "@/components/shared/card-photo";
-import { hasKnownLocation } from "@/components/shared/location-preview";
 import { NhsStatusBadge } from "@/components/shared/nhs-status-badge";
 import { OpenStatusIndicator } from "@/components/shared/open-status-indicator";
 import { RatingSummary } from "@/components/shared/rating-summary";
@@ -62,10 +61,12 @@ export async function OrganizationCard({
             </span>
           </p>
         </div>
+        {organization.verified ? (
+          <VerifiedStamp language={language} className="mt-0.5" />
+        ) : null}
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
-          {organization.verified ? <VerifiedStamp language={language} /> : null}
           <NhsStatusBadge status={organization.nhsStatus} language={language} />
           {organization.turkishSpeakingStaff ? (
             <TurkishSpeakingBadge language={language} />
@@ -81,14 +82,7 @@ export async function OrganizationCard({
         <p className="text-foreground/90 line-clamp-2 text-sm">
           {organization.description}
         </p>
-        <CardActions
-          phone={organization.contact.phone}
-          website={organization.contact.website}
-          geo={
-            hasKnownLocation(organization.geo) ? organization.geo : undefined
-          }
-          language={language}
-        />
+        <CardActions language={language} />
       </CardContent>
     </Card>
   );

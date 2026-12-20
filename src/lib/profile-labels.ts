@@ -37,6 +37,13 @@ const ROLE_BY_CATEGORY: Record<ProviderCategory, Bilingual> = {
   dietitian: { en: "dietitian", tr: "diyetisyen" },
 };
 
+/** Whether a provider's speciality has its own noun ("cardiologist") rather than just the category's. */
+export function hasSpecificRole(
+  provider: Pick<Provider, "specialityIds">,
+): boolean {
+  return provider.specialityIds.some((id) => id in ROLE_BY_SPECIALITY);
+}
+
 /** Lower-case role noun for a provider, e.g. "gynaecologist" or "dentist". */
 export function practitionerRole(
   provider: Pick<Provider, "category" | "specialityIds">,
