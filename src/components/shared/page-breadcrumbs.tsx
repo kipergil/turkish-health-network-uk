@@ -8,6 +8,8 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { JsonLd } from "@/components/seo/json-ld";
+import { breadcrumbJsonLd } from "@/lib/seo/structured-data";
 
 export interface Crumb {
   label: string;
@@ -17,6 +19,7 @@ export interface Crumb {
 export function PageBreadcrumbs({ items }: { items: Crumb[] }) {
   return (
     <Breadcrumb>
+      <JsonLd data={breadcrumbJsonLd(items)} />
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbLink asChild>

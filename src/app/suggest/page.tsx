@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo/page-metadata";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { PageBreadcrumbs } from "@/components/shared/page-breadcrumbs";
 import { SuggestionForm } from "@/components/suggestions/suggestion-form";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Suggest a listing",
   description:
     "Suggest a doctor, clinic or organization to add to the network.",
-};
+  path: "/suggest",
+  index: false,
+});
 
 export default async function SuggestPage() {
   // `src/proxy.ts` also gates this route, but Clerk's own middleware-based

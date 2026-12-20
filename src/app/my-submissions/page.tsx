@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo/page-metadata";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { PageBreadcrumbs } from "@/components/shared/page-breadcrumbs";
@@ -14,10 +15,12 @@ import {
 import type { ListingSuggestionStatus } from "@/lib/schemas/listing-suggestion";
 import type { ReviewStatus } from "@/lib/schemas/review";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "My submissions",
   description: "Reviews and listing suggestions you've submitted.",
-};
+  path: "/my-submissions",
+  index: false,
+});
 
 const REVIEW_STATUS_LABEL: Record<ReviewStatus, string> = {
   pending: "Pending review",

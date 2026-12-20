@@ -59,12 +59,20 @@ export async function getOrganizationBySlug(
   return organizations.find((organization) => organization.slug === slug);
 }
 
+/**
+ * Organizations in the order their ids are given, so the first id of a
+ * provider's `organizationIds` is reliably that provider's main practice.
+ */
 export async function getOrganizationsByIds(
   ids: readonly string[],
 ): Promise<Organization[]> {
   const organizations = await getAllOrganizations();
-  const idSet = new Set(ids);
-  return organizations.filter((organization) => idSet.has(organization.id));
+  const byId = new Map(
+    organizations.map((organization) => [organization.id, organization]),
+  );
+  return ids
+    .map((id) => byId.get(id))
+    .filter((organization): organization is Organization => !!organization);
 }
 
 export async function getFeaturedOrganizations(

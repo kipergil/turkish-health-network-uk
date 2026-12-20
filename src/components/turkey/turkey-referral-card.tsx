@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { AtSign, Globe, Phone } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { CardPhoto } from "@/components/shared/card-photo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { DirectusEditLink } from "@/components/shared/directus-edit-link";
@@ -11,10 +12,9 @@ import { initialsFor } from "@/lib/initials";
 import type { TurkeyReferral } from "@/lib/schemas/turkey-referral";
 
 /**
- * Same card shell/avatar treatment as ProviderCard/OrganizationCard (photo,
- * verified stamp, hover lift) rather than a one-off layout — this listing
- * has no detail page of its own, so the admin edit link and Google search
- * fallback live in the footer instead of a profile-page aside.
+ * Same card shell as ProviderCard/OrganizationCard (photo, verified stamp,
+ * hover lift). The name links to the entry's own page; the contact buttons
+ * sit above that stretched link (`relative z-10`) so they stay clickable.
  */
 export async function TurkeyReferralCard({
   referral,
@@ -39,22 +39,20 @@ export async function TurkeyReferralCard({
   return (
     <Card className="hover:border-primary/30 relative h-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
       <CardHeader className="flex items-start gap-3 space-y-0 sm:gap-4">
-        <Avatar className="size-14 shrink-0 sm:size-16">
-          {referral.photoUrl ? (
-            <AvatarImage
-              src={referral.photoUrl}
-              alt=""
-              className="object-cover"
-            />
-          ) : null}
-          <AvatarFallback className="bg-muted text-foreground text-base font-medium">
-            {initialsFor(referral.name)}
-          </AvatarFallback>
-        </Avatar>
+        <CardPhoto
+          src={referral.photoUrl}
+          alt={[referral.title, referral.name].filter(Boolean).join(" ")}
+          fallback={initialsFor(referral.name)}
+        />
         <div className="min-w-0 flex-1">
           <h3 className="line-clamp-2 text-base leading-snug font-semibold break-words">
-            {referral.title ? `${referral.title} ` : ""}
-            {referral.name}
+            <Link
+              href={`/turkey-doctors/${referral.slug}`}
+              className="focus-visible:ring-ring/50 rounded-sm after:absolute after:inset-0 hover:underline focus-visible:ring-3 focus-visible:outline-none"
+            >
+              {referral.title ? `${referral.title} ` : ""}
+              {referral.name}
+            </Link>
           </h3>
           <p className="text-muted-foreground text-sm">
             {referral.specialityText} · {referral.city}
@@ -77,7 +75,7 @@ export async function TurkeyReferralCard({
             {referral.notes}
           </p>
         ) : null}
-        <div className="flex flex-wrap gap-2">
+        <div className="relative z-10 flex flex-wrap gap-2">
           {referral.phone ? (
             <Button
               asChild
@@ -126,7 +124,7 @@ export async function TurkeyReferralCard({
             </Button>
           ) : null}
         </div>
-        <div className="flex items-center justify-between gap-2">
+        <div className="relative z-10 flex items-center justify-between gap-2">
           <GoogleSearchLink query={googleSearchQuery} />
           {directusEditUrl ? (
             <DirectusEditLink href={directusEditUrl} iconOnly />

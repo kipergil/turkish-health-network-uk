@@ -5,13 +5,24 @@ import {
   ShieldCheck,
   Accessibility as AccessibilityIcon,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AccessibilityBadges } from "@/components/shared/accessibility-badges";
 import { ChangeRequestDialog } from "@/components/shared/change-request-dialog";
-import { ContactActionGrid } from "@/components/shared/contact-action-grid";
+import { ContactCard } from "@/components/profile/contact-card";
+import { PracticeLocations } from "@/components/profile/practice-locations";
+import { PrimaryActions } from "@/components/profile/primary-actions";
+import { QuickFacts, type QuickFact } from "@/components/profile/quick-facts";
+import {
+  RelatedProfiles,
+  type RelatedProfile,
+} from "@/components/profile/related-profiles";
+import { QuickLinkChips } from "@/components/listing/quick-link-chips";
+import { FaqList } from "@/components/shared/faq-list";
 import { DirectusEditLink } from "@/components/shared/directus-edit-link";
 import { FavoriteButton } from "@/components/shared/favorite-button";
-import { LocationPreview } from "@/components/shared/location-preview";
+import {
+  LocationPreview,
+  hasKnownLocation,
+} from "@/components/shared/location-preview";
 import { BackButton } from "@/components/shared/back-button";
 import { PageBreadcrumbs } from "@/components/shared/page-breadcrumbs";
 import {
@@ -24,7 +35,6 @@ import { ShareButton } from "@/components/shared/share-button";
 import { SITE_URL } from "@/lib/constants/site";
 import { t } from "@/lib/i18n/messages";
 import { buildShareData } from "@/lib/share";
-import { OrganizationCard } from "@/components/organizations/organization-card";
 import { ReviewForm } from "@/components/reviews/review-form";
 import { ReviewList } from "@/components/reviews/review-list";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -32,6 +42,7 @@ import {
   getInsurancesByIds,
   getOrganizationsByIds,
   getProviderBySlug,
+  getProvidersByCategory,
   getPublishedReviewsForSubject,
   getSpecialitiesByIds,
   isFavorite,
@@ -48,8 +59,29 @@ import { directusItemAdminUrl } from "@/lib/directus/admin-url";
 import { placeQueryFor } from "@/lib/geo";
 import { getCurrentLanguage } from "@/lib/i18n/current-language";
 import { initialsFor } from "@/lib/initials";
+import { LANGUAGE_LABELS } from "@/lib/constants/languages";
+import { providerFaqs, shortName } from "@/lib/profile-faqs";
+import {
+  areaLabel,
+  bareRegistrationNumber,
+  capitalize,
+  formatAddress,
+  practitionerRole,
+  providerDisplayName,
+  providerTagline,
+  registerCheckUrl,
+} from "@/lib/profile-labels";
+import type { Organization } from "@/lib/schemas/organization";
 import { providerJsonLd } from "@/lib/seo/structured-data";
 import type { Provider } from "@/lib/schemas/provider";
+
+/** The first linked organization: the practice a provider is mainly seen at. */
+export async function primaryOrganizationOf(
+  provider: Provider,
+): Promise<Organization | undefined> {
+  const [organization] = await getOrganizationsByIds(provider.organizationIds);
+  return organization;
+}
 
 export async function loadProviderForCategory(
   slug: string,
@@ -76,6 +108,7 @@ export async function ProviderProfileView({
     alreadyFavorited,
     canEditInDirectus,
     language,
+    sameCategory,
   ] = await Promise.all([
     getSpecialitiesByIds(provider.specialityIds),
     getInsurancesByIds(provider.insuranceIds),
@@ -84,20 +117,30 @@ export async function ProviderProfileView({
     userId ? isFavorite(userId, "provider", provider.id) : false,
     isAdmin(),
     getCurrentLanguage(),
+    getProvidersByCategory(provider.category),
   ]);
 
+  const name = providerDisplayName(provider);
+  const short = shortName(provider);
+  const categoryPath = `/${PROVIDER_CATEGORY_ROUTES[provider.category]}`;
+  const profilePath = `${categoryPath}/${provider.slug}`;
   const primaryOrganization = organizations[0];
-  const profilePath = `/${PROVIDER_CATEGORY_ROUTES[provider.category]}/${provider.slug}`;
+  const primarySpeciality = specialities[0];
   const directusEditUrl = canEditInDirectus
     ? directusItemAdminUrl("providers", provider.id)
     : null;
   const reviewSummary = summarizeReviews(reviews);
-  const location = primaryOrganization
-    ? {
-        geo: primaryOrganization.geo,
-        placeQuery: placeQueryFor(primaryOrganization),
-      }
-    : undefined;
+  const location =
+    primaryOrganization && hasKnownLocation(primaryOrganization.geo)
+      ? {
+          geo: primaryOrganization.geo,
+          placeQuery: placeQueryFor(primaryOrganization),
+        }
+      : undefined;
+  const phone = provider.contact.phone ?? primaryOrganization?.contact.phone;
+  const website =
+    provider.contact.website ?? primaryOrganization?.contact.website;
+  const contact = { ...provider.contact, phone, website };
   const googleSearchQuery = [
     provider.title,
     provider.name,
@@ -107,29 +150,96 @@ export async function ProviderProfileView({
     .filter(Boolean)
     .join(" ");
 
+  const registerUrl =
+    provider.registrationBody && provider.registrationNumber
+      ? registerCheckUrl(provider.registrationBody, provider.registrationNumber)
+      : null;
+  const registrationText =
+    provider.registrationBody && provider.registrationNumber
+      ? `${provider.registrationBody} ${bareRegistrationNumber(provider.registrationNumber)}`
+      : null;
+
+  const facts: QuickFact[] = [
+    {
+      label: t("profile_speaks", language),
+      value: provider.languagesSpoken
+        .map((code) => LANGUAGE_LABELS[code])
+        .join(", "),
+    },
+    {
+      label: t("profile_care_type", language),
+      value: t(`nhs_status_${provider.nhsStatus}`, language),
+    },
+  ];
+  if (provider.yearsOfExperience) {
+    facts.push({
+      label: t("profile_experience", language),
+      value: `${provider.yearsOfExperience} ${t("profile_years", language)}`,
+    });
+  }
+  if (registrationText) {
+    facts.push({
+      label: t("profile_registration", language),
+      value: registrationText,
+    });
+  }
+
+  // Others to consider: same category, sharing a speciality where possible.
+  const sharesSpeciality = (other: Provider) =>
+    other.specialityIds.some((id) => provider.specialityIds.includes(id));
+  const candidates = sameCategory.filter((other) => other.id !== provider.id);
+  const similar = [
+    ...candidates.filter(sharesSpeciality),
+    ...candidates.filter((other) => !sharesSpeciality(other)),
+  ].slice(0, 3);
+  const similarOrganizations = await Promise.all(
+    similar.map((other) => primaryOrganizationOf(other)),
+  );
+  const relatedProfiles: RelatedProfile[] = similar.map((other, index) => {
+    const organization = similarOrganizations[index];
+    return {
+      href: `/${PROVIDER_CATEGORY_ROUTES[other.category]}/${other.slug}`,
+      name: providerDisplayName(other),
+      detail: [
+        capitalize(practitionerRole(other, language)),
+        organization ? areaLabel(organization.address) : null,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    };
+  });
+  const pluralLower =
+    PROVIDER_CATEGORY_PLURAL_LABELS[provider.category].toLowerCase();
+
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <JsonLd data={providerJsonLd(provider, specialities, organizations)} />
-      <BackButton
-        fallbackHref={`/${PROVIDER_CATEGORY_ROUTES[provider.category]}`}
-        language={language}
-      />
+      <BackButton fallbackHref={categoryPath} language={language} />
       <PageBreadcrumbs
         items={[
           {
             label: PROVIDER_CATEGORY_PLURAL_LABELS[provider.category],
-            href: `/${PROVIDER_CATEGORY_ROUTES[provider.category]}`,
+            href: categoryPath,
           },
-          { label: `${provider.title} ${provider.name}` },
+          ...(primarySpeciality
+            ? [
+                {
+                  label: primarySpeciality.name,
+                  href: `${categoryPath}?speciality=${primarySpeciality.slug}`,
+                },
+              ]
+            : []),
+          { label: name },
         ]}
       />
 
       <ProfileHeader
-        title={`${provider.title} ${provider.name}`}
+        title={name}
+        subtitle={providerTagline(provider, primaryOrganization, language)}
         photo={
           <ProfilePhoto
             src={provider.photoUrl}
-            alt=""
+            alt={name}
             initials={initialsFor(provider.name)}
             sizePx={144}
             variant="portrait"
@@ -140,13 +250,38 @@ export async function ProviderProfileView({
             nhsStatus={provider.nhsStatus}
             turkishSpeaking={provider.turkishSpeaking}
             verified={provider.verified}
-            languages={provider.languagesSpoken}
-            metaParts={[
-              PROVIDER_CATEGORY_LABELS[provider.category],
-              specialities.map((s) => s.name).join(", "),
-            ]}
+            languages={[]}
+            metaParts={[]}
             reviewSummary={reviewSummary}
             updatedAt={provider.updatedAt}
+            registration={
+              registrationText ? (
+                <>
+                  {registrationText}
+                  {registerUrl ? (
+                    <>
+                      {" · "}
+                      <a
+                        href={registerUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary font-medium hover:underline"
+                      >
+                        {t("profile_check_register", language)}
+                      </a>
+                    </>
+                  ) : null}
+                </>
+              ) : undefined
+            }
+            language={language}
+          />
+        }
+        primaryActions={
+          <PrimaryActions
+            phone={phone}
+            geo={location?.geo}
+            website={website}
             language={language}
           />
         }
@@ -160,7 +295,7 @@ export async function ProviderProfileView({
             />
             <ShareButton
               data={buildShareData({
-                title: `${provider.title} ${provider.name}`,
+                title: name,
                 subtitleParts: [
                   PROVIDER_CATEGORY_LABELS[provider.category],
                   specialities.map((s) => s.name).join(", "),
@@ -188,16 +323,51 @@ export async function ProviderProfileView({
         }
       />
 
-      <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
-        <div className="min-w-0 space-y-8 md:col-span-2">
+      <QuickFacts facts={facts} />
+
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-3">
+        <div className="min-w-0 space-y-8 lg:col-span-2">
           <section aria-labelledby="about-heading">
             <h2 id="about-heading" className="text-xl font-semibold">
               About
             </h2>
-            <p className="text-muted-foreground mt-2 text-base">
+            <p className="text-muted-foreground mt-2 max-w-prose text-base">
               {provider.bio}
             </p>
           </section>
+
+          {specialities.length > 0 ? (
+            <section aria-labelledby="care-heading">
+              <h2 id="care-heading" className="text-xl font-semibold">
+                Areas of care
+              </h2>
+              <div className="mt-3">
+                <QuickLinkChips
+                  label={`Other ${pluralLower} by speciality`}
+                  links={[
+                    ...specialities.map((speciality) => ({
+                      label: speciality.name,
+                      href: `${categoryPath}?speciality=${speciality.slug}`,
+                      count: sameCategory.filter((other) =>
+                        other.specialityIds.includes(speciality.id),
+                      ).length,
+                    })),
+                    {
+                      label: `All ${pluralLower}`,
+                      href: categoryPath,
+                      count: sameCategory.length,
+                    },
+                  ]}
+                />
+              </div>
+            </section>
+          ) : null}
+
+          <PracticeLocations
+            heading={`Where to see ${short}`}
+            organizations={organizations}
+            language={language}
+          />
 
           <ProfileDetails
             groups={[
@@ -206,10 +376,6 @@ export async function ProviderProfileView({
                 label: "Qualifications",
                 icon: GraduationCap,
                 items: provider.qualifications,
-                note:
-                  provider.registrationBody && provider.registrationNumber
-                    ? `${provider.registrationBody} registration: ${provider.registrationNumber}`
-                    : null,
               },
               {
                 id: "insurance",
@@ -232,36 +398,43 @@ export async function ProviderProfileView({
             ]}
           />
 
-          {organizations.length > 0 && (
-            <section aria-labelledby="practices-heading">
-              <h2 id="practices-heading" className="text-xl font-semibold">
-                Practices at
-              </h2>
-              <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {organizations.map((organization) => (
-                  <OrganizationCard
-                    key={organization.id}
-                    organization={organization}
-                  />
-                ))}
-              </div>
-            </section>
-          )}
+          <section id="reviews" aria-labelledby="reviews-heading">
+            <h2 id="reviews-heading" className="text-xl font-semibold">
+              Reviews
+            </h2>
+            <div className="mt-2">
+              <ReviewList reviews={reviews} />
+            </div>
+            <div className="mt-4">
+              <ReviewForm
+                subjectKind="provider"
+                subjectId={provider.id}
+                profilePath={profilePath}
+              />
+            </div>
+          </section>
+
+          <FaqList
+            id="faq-heading"
+            heading={`Questions about ${short}`}
+            items={providerFaqs(provider, organizations)}
+          />
         </div>
 
-        <aside className="min-w-0 space-y-4 md:sticky md:top-24 md:self-start">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Contact</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <ContactActionGrid
-                contact={provider.contact}
-                location={location}
-                googleSearchQuery={googleSearchQuery}
-              />
-            </CardContent>
-          </Card>
+        <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <ContactCard
+            contact={contact}
+            placeName={primaryOrganization?.name}
+            addressLines={
+              primaryOrganization
+                ? formatAddress(primaryOrganization.address).split(", ")
+                : undefined
+            }
+            location={location}
+            openingHours={primaryOrganization?.openingHours}
+            googleSearchQuery={googleSearchQuery}
+            language={language}
+          />
           {primaryOrganization ? (
             <LocationPreview
               label={`${primaryOrganization.name}, ${primaryOrganization.address.city}`}
@@ -272,21 +445,14 @@ export async function ProviderProfileView({
         </aside>
       </div>
 
-      <section id="reviews" aria-labelledby="reviews-heading" className="mt-8">
-        <h2 id="reviews-heading" className="text-xl font-semibold">
-          Reviews
-        </h2>
-        <div className="mt-2">
-          <ReviewList reviews={reviews} />
-        </div>
-        <div className="mt-4">
-          <ReviewForm
-            subjectKind="provider"
-            subjectId={provider.id}
-            profilePath={profilePath}
-          />
-        </div>
-      </section>
+      <div className="mt-10">
+        <RelatedProfiles
+          heading={`Other Turkish-speaking ${pluralLower}`}
+          profiles={relatedProfiles}
+          moreHref={categoryPath}
+          moreLabel={`See all ${sameCategory.length} ${pluralLower}`}
+        />
+      </div>
     </div>
   );
 }

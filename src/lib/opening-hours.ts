@@ -32,7 +32,10 @@ function nowInLondon(now: Date): {
     parts.find((p) => p.type === "weekday")?.value.toLowerCase() ?? "monday";
   const hour = parts.find((p) => p.type === "hour")?.value ?? "00";
   const minute = parts.find((p) => p.type === "minute")?.value ?? "00";
-  return { day: weekday as (typeof WEEKDAYS)[number], time: `${hour}:${minute}` };
+  return {
+    day: weekday as (typeof WEEKDAYS)[number],
+    time: `${hour}:${minute}`,
+  };
 }
 
 /**
@@ -70,4 +73,79 @@ export function getOpenStatus(
     }
   }
   return { open: false };
+}
+
+const DISPLAY_ORDER = [
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+] as const;
+
+const SHORT_DAY: Record<
+  "en" | "tr",
+  Record<(typeof DISPLAY_ORDER)[number], string>
+> = {
+  en: {
+    monday: "Mon",
+    tuesday: "Tue",
+    wednesday: "Wed",
+    thursday: "Thu",
+    friday: "Fri",
+    saturday: "Sat",
+    sunday: "Sun",
+  },
+  tr: {
+    monday: "Pzt",
+    tuesday: "Sal",
+    wednesday: "Çar",
+    thursday: "Per",
+    friday: "Cum",
+    saturday: "Cmt",
+    sunday: "Paz",
+  },
+};
+
+export interface OpeningHoursRow {
+  /** "Mon–Fri" or "Sat". */
+  days: string;
+  /** "09:00–18:00", or `null` when closed. */
+  hours: string | null;
+}
+
+/**
+ * Opening hours as a short table, Monday first, with runs of days that
+ * share the same hours folded into one row ("Mon–Sat 09:00–18:00"). Days
+ * with no entry are left out rather than shown as closed: a missing day
+ * means "not recorded", which is not the same thing.
+ */
+export function groupOpeningHours(
+  openingHours: readonly OpeningHoursEntry[],
+  language: "en" | "tr" = "en",
+): OpeningHoursRow[] {
+  const rows: { first: string; last: string; hours: string | null }[] = [];
+  let previousIndex = -2;
+  DISPLAY_ORDER.forEach((day, index) => {
+    const entry = openingHours.find((candidate) => candidate.day === day);
+    if (!entry) return;
+    const hours =
+      !entry.closed && entry.opens && entry.closes
+        ? `${entry.opens}–${entry.closes}`
+        : null;
+    const label = SHORT_DAY[language][day];
+    const current = rows[rows.length - 1];
+    if (current && current.hours === hours && previousIndex === index - 1) {
+      current.last = label;
+    } else {
+      rows.push({ first: label, last: label, hours });
+    }
+    previousIndex = index;
+  });
+  return rows.map((row) => ({
+    days: row.first === row.last ? row.first : `${row.first}–${row.last}`,
+    hours: row.hours,
+  }));
 }

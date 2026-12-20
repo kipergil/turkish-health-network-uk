@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo/page-metadata";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -31,7 +32,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const insurance = await getInsuranceBySlug(slug);
   if (!insurance) return {};
-  return { title: insurance.name, description: insurance.description };
+  return buildMetadata({
+    title: `${insurance.name} – Turkish-speaking providers who accept it`,
+    description: insurance.description,
+    path: `/insurance/${insurance.slug}`,
+  });
 }
 
 export default async function InsuranceDetailPage({

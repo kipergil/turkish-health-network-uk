@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo/page-metadata";
 import Link from "next/link";
 import { AlertTriangle, Info } from "lucide-react";
 import { PageBreadcrumbs } from "@/components/shared/page-breadcrumbs";
 import { SITE_NAME } from "@/lib/constants/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Terms & Disclaimer",
   description: `Terms of use and disclaimer for ${SITE_NAME}. All listings come from friends' recommendations shared on WhatsApp. Nothing here is medical advice or a recommendation — always do your own research.`,
-};
+  path: "/terms",
+});
 
 const LAST_UPDATED = "18 December 2026";
 

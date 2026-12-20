@@ -5,13 +5,22 @@ import {
   ShieldCheck,
   Accessibility as AccessibilityIcon,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AccessibilityBadges } from "@/components/shared/accessibility-badges";
 import { ChangeRequestDialog } from "@/components/shared/change-request-dialog";
-import { ContactActionGrid } from "@/components/shared/contact-action-grid";
+import { ContactCard } from "@/components/profile/contact-card";
+import { OpeningHoursTable } from "@/components/profile/opening-hours-table";
+import { PrimaryActions } from "@/components/profile/primary-actions";
+import {
+  RelatedProfiles,
+  type RelatedProfile,
+} from "@/components/profile/related-profiles";
+import { FaqList } from "@/components/shared/faq-list";
 import { DirectusEditLink } from "@/components/shared/directus-edit-link";
 import { FavoriteButton } from "@/components/shared/favorite-button";
-import { LocationPreview } from "@/components/shared/location-preview";
+import {
+  LocationPreview,
+  hasKnownLocation,
+} from "@/components/shared/location-preview";
 import { BackButton } from "@/components/shared/back-button";
 import { PageBreadcrumbs } from "@/components/shared/page-breadcrumbs";
 import {
@@ -30,6 +39,7 @@ import { ReviewList } from "@/components/reviews/review-list";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
   getAllInsurances,
+  getAllOrganizations,
   getOrganizationBySlug,
   getProvidersByOrganization,
   getPublishedReviewsForSubject,
@@ -48,6 +58,8 @@ import { directusItemAdminUrl } from "@/lib/directus/admin-url";
 import { placeQueryFor } from "@/lib/geo";
 import { getCurrentLanguage } from "@/lib/i18n/current-language";
 import { initialsFor } from "@/lib/initials";
+import { organizationFaqs } from "@/lib/profile-faqs";
+import { areaLabel, formatAddress } from "@/lib/profile-labels";
 import { organizationJsonLd } from "@/lib/seo/structured-data";
 import type { Organization } from "@/lib/schemas/organization";
 
@@ -76,6 +88,7 @@ export async function OrganizationProfileView({
     alreadyFavorited,
     canEditInDirectus,
     language,
+    allOrganizations,
   ] = await Promise.all([
     getSpecialitiesByIds(organization.specialityIds),
     getAllInsurances().then((all) =>
@@ -88,6 +101,7 @@ export async function OrganizationProfileView({
     userId ? isFavorite(userId, "organization", organization.id) : false,
     isAdmin(),
     getCurrentLanguage(),
+    getAllOrganizations(),
   ]);
 
   const profilePath = `/${ORGANIZATION_TYPE_ROUTES[organization.type]}/${organization.slug}`;
@@ -96,13 +110,41 @@ export async function OrganizationProfileView({
     ? directusItemAdminUrl("organizations", organization.id)
     : null;
   const reviewSummary = summarizeReviews(reviews);
-  const location = {
-    geo: organization.geo,
-    placeQuery: placeQueryFor(organization),
-  };
+  const location = hasKnownLocation(organization.geo)
+    ? { geo: organization.geo, placeQuery: placeQueryFor(organization) }
+    : undefined;
+  const typeLabel = ORGANIZATION_TYPE_LABELS[organization.type];
+  const typePath = `/${ORGANIZATION_TYPE_ROUTES[organization.type]}`;
+  const pluralLower =
+    ORGANIZATION_TYPE_PLURAL_LABELS[organization.type].toLowerCase();
+  const area = areaLabel(organization.address);
+  const subtitle = organization.turkishSpeakingStaff
+    ? language === "tr"
+      ? `Türkçe konuşulan ${t(`nhs_status_${organization.nhsStatus}`, language).toLowerCase()} kurum · ${area}`
+      : `${typeLabel} with Turkish-speaking staff in ${area}`
+    : `${typeLabel} · ${area}`;
+
+  // Others of the same type, same city first.
+  const sameType = allOrganizations.filter(
+    (other) => other.type === organization.type && other.id !== organization.id,
+  );
+  const nearby: RelatedProfile[] = [
+    ...sameType.filter(
+      (other) => other.address.city === organization.address.city,
+    ),
+    ...sameType.filter(
+      (other) => other.address.city !== organization.address.city,
+    ),
+  ]
+    .slice(0, 3)
+    .map((other) => ({
+      href: `${typePath}/${other.slug}`,
+      name: other.name,
+      detail: `${typeLabel} · ${areaLabel(other.address)}`,
+    }));
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <JsonLd data={organizationJsonLd(organization)} />
       <BackButton
         fallbackHref={`/${ORGANIZATION_TYPE_ROUTES[organization.type]}`}
@@ -120,10 +162,19 @@ export async function OrganizationProfileView({
 
       <ProfileHeader
         title={organization.name}
+        subtitle={subtitle}
+        primaryActions={
+          <PrimaryActions
+            phone={organization.contact.phone}
+            geo={location?.geo}
+            website={organization.contact.website}
+            language={language}
+          />
+        }
         photo={
           <ProfilePhoto
             src={organization.images[0]}
-            alt=""
+            alt={`${organization.name} logo`}
             initials={initialsFor(organization.name)}
             sizePx={160}
             variant="logo"
@@ -136,7 +187,7 @@ export async function OrganizationProfileView({
             verified={organization.verified}
             languages={organization.languagesSpoken}
             openingHours={organization.openingHours}
-            metaParts={[ORGANIZATION_TYPE_LABELS[organization.type]]}
+            metaParts={[]}
             reviewSummary={reviewSummary}
             updatedAt={organization.updatedAt}
             language={language}
@@ -177,15 +228,43 @@ export async function OrganizationProfileView({
         }
       />
 
-      <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
-        <div className="min-w-0 space-y-8 md:col-span-2">
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-3">
+        <div className="min-w-0 space-y-8 lg:col-span-2">
           <section aria-labelledby="about-heading">
             <h2 id="about-heading" className="text-xl font-semibold">
               About
             </h2>
-            <p className="text-muted-foreground mt-2 text-base">
+            <p className="text-muted-foreground mt-2 max-w-prose text-base">
               {organization.description}
             </p>
+          </section>
+
+          <section aria-labelledby="visit-heading">
+            <h2 id="visit-heading" className="text-xl font-semibold">
+              Address and opening hours
+            </h2>
+            <div className="border-border bg-card mt-3 grid grid-cols-1 gap-4 rounded-lg border p-4 sm:grid-cols-2">
+              <address className="text-sm not-italic">
+                <span className="block font-medium">{organization.name}</span>
+                {organization.address.line1}
+                {organization.address.line2 ? (
+                  <>, {organization.address.line2}</>
+                ) : null}
+                <br />
+                {organization.address.city} {organization.address.postcode}
+              </address>
+              {organization.openingHours.length > 0 ? (
+                <div>
+                  <h3 className="text-muted-foreground mb-1 text-xs font-medium tracking-wide uppercase">
+                    {t("profile_opening_hours", language)}
+                  </h3>
+                  <OpeningHoursTable
+                    openingHours={organization.openingHours}
+                    language={language}
+                  />
+                </div>
+              ) : null}
+            </div>
           </section>
 
           <ProfileDetails
@@ -235,30 +314,18 @@ export async function OrganizationProfileView({
           )}
         </div>
 
-        <aside className="min-w-0 space-y-4 md:sticky md:top-24 md:self-start">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Contact</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <address className="text-sm not-italic">
-                {organization.address.line1}
-                {organization.address.line2 ? (
-                  <>, {organization.address.line2}</>
-                ) : null}
-                <br />
-                {organization.address.city}, {organization.address.postcode}
-              </address>
-              <ContactActionGrid
-                contact={organization.contact}
-                location={location}
-                googleSearchQuery={googleSearchQuery}
-              />
-            </CardContent>
-          </Card>
+        <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <ContactCard
+            contact={organization.contact}
+            addressLines={formatAddress(organization.address).split(", ")}
+            location={location}
+            openingHours={organization.openingHours}
+            googleSearchQuery={googleSearchQuery}
+            language={language}
+          />
           <LocationPreview
             label={`${organization.name}, ${organization.address.city}`}
-            placeQuery={location.placeQuery}
+            placeQuery={placeQueryFor(organization)}
             geo={organization.geo}
           />
         </aside>
@@ -279,6 +346,23 @@ export async function OrganizationProfileView({
           />
         </div>
       </section>
+
+      <div className="mt-8 max-w-3xl">
+        <FaqList
+          id="faq-heading"
+          heading={`Questions about ${organization.name}`}
+          items={organizationFaqs(organization)}
+        />
+      </div>
+
+      <div className="mt-10">
+        <RelatedProfiles
+          heading={`Other ${pluralLower}`}
+          profiles={nearby}
+          moreHref={typePath}
+          moreLabel={`See all ${pluralLower}`}
+        />
+      </div>
     </div>
   );
 }

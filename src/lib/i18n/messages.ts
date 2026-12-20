@@ -57,11 +57,13 @@ const en = {
   share_profile: "Share this profile",
   link_copied: "Copied",
   share_dialog_title: "Share this listing",
-  share_dialog_description: "Share the listing details and link by WhatsApp, email or copy them.",
+  share_dialog_description:
+    "Share the listing details and link by WhatsApp, email or copy them.",
   share_email: "Email",
   share_copy: "Copy details",
   share_with_image: "Share with image",
-  share_footer: "Shared from Turkish Health UK. Community recommendation only, not medical advice.",
+  share_footer:
+    "Shared from Turkish Health UK. Community recommendation only, not medical advice.",
   share_phone: "Phone",
   share_website: "Website",
   open_now: "Open now",
@@ -90,6 +92,20 @@ const en = {
   filter_no_results: "No results found",
   filter_active: "Active filters",
   filter_remove: "Remove filter",
+  card_view_profile: "View profile",
+  results_one: "result",
+  results_many: "results",
+  view_list: "List",
+  view_map: "Map",
+  profile_check_register: "Check on the register",
+  profile_speaks: "Speaks",
+  profile_care_type: "Care type",
+  profile_experience: "Experience",
+  profile_registration: "Registration",
+  profile_years: "years",
+  profile_contact: "Contact",
+  profile_opening_hours: "Opening hours",
+  profile_closed: "Closed",
 } as const;
 
 const tr: Record<keyof typeof en, string> = {
@@ -138,11 +154,13 @@ const tr: Record<keyof typeof en, string> = {
   share_profile: "Bu profili paylaş",
   link_copied: "Kopyalandı",
   share_dialog_title: "Bu kaydı paylaş",
-  share_dialog_description: "Kayıt bilgilerini ve bağlantıyı WhatsApp, e-posta ile paylaş veya kopyala.",
+  share_dialog_description:
+    "Kayıt bilgilerini ve bağlantıyı WhatsApp, e-posta ile paylaş veya kopyala.",
   share_email: "E-posta",
   share_copy: "Bilgileri kopyala",
   share_with_image: "Görselle paylaş",
-  share_footer: "Turkish Health UK üzerinden paylaşıldı. Yalnızca topluluk tavsiyesidir, tıbbi tavsiye değildir.",
+  share_footer:
+    "Turkish Health UK üzerinden paylaşıldı. Yalnızca topluluk tavsiyesidir, tıbbi tavsiye değildir.",
   share_phone: "Telefon",
   share_website: "Web sitesi",
   open_now: "Şu an açık",
@@ -171,6 +189,20 @@ const tr: Record<keyof typeof en, string> = {
   filter_no_results: "Sonuç bulunamadı",
   filter_active: "Etkin filtreler",
   filter_remove: "Filtreyi kaldır",
+  card_view_profile: "Profili gör",
+  results_one: "sonuç",
+  results_many: "sonuç",
+  view_list: "Liste",
+  view_map: "Harita",
+  profile_check_register: "Sicilde kontrol et",
+  profile_speaks: "Konuştuğu diller",
+  profile_care_type: "Hizmet türü",
+  profile_experience: "Deneyim",
+  profile_registration: "Sicil kaydı",
+  profile_years: "yıl",
+  profile_contact: "İletişim",
+  profile_opening_hours: "Çalışma saatleri",
+  profile_closed: "Kapalı",
 };
 
 export const MESSAGES: Record<LanguageCode, Record<keyof typeof en, string>> = {

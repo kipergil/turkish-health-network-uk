@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo/page-metadata";
 import { InsuranceCard } from "@/components/insurance/insurance-card";
 import { PageBreadcrumbs } from "@/components/shared/page-breadcrumbs";
 import { getAllInsurances } from "@/lib/data";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Insurance",
   description:
     "Private health insurers, cash plans and NHS schemes accepted by doctors, dentists, clinics and hospitals on Turkish Health UK.",
-};
+  path: "/insurance",
+});
 
 export default async function InsurancePage() {
   const insurances = await getAllInsurances();
