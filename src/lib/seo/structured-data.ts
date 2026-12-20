@@ -2,7 +2,7 @@ import type { Provider } from "@/lib/schemas/provider";
 import type { Organization } from "@/lib/schemas/organization";
 import type { Speciality } from "@/lib/schemas/speciality";
 import { LANGUAGE_LABELS } from "@/lib/constants/languages";
-import { SITE_URL } from "@/lib/constants/site";
+import { SITE_NAME, SITE_URL } from "@/lib/constants/site";
 import {
   PROVIDER_CATEGORY_ROUTES,
   ORGANIZATION_TYPE_ROUTES,
@@ -13,6 +13,22 @@ const ORGANIZATION_SCHEMA_TYPE: Record<Organization["type"], string> = {
   hospital: "Hospital",
   pharmacy: "Pharmacy",
 };
+
+/**
+ * Homepage-only `WebSite` markup. Google reads `name` from here to pick the
+ * site name shown above each search result — without it the name is guessed,
+ * and for a site that was first indexed on a `*.vercel.app` URL the guess
+ * was the hosting provider.
+ */
+export function websiteJsonLd(): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    alternateName: "Turkish Health Network UK",
+    url: `${SITE_URL}/`,
+  };
+}
 
 function openingHoursSpecification(organization: Organization) {
   return organization.openingHours
