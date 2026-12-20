@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo/page-metadata";
 import { MapExplorer } from "@/components/map/map-explorer";
 import type { MapEntry } from "@/components/map/network-map";
 import { getDirectoryEntries } from "@/lib/directory";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Map",
   description:
     "Explore Turkish-speaking doctors, dentists, clinics, hospitals and pharmacies across the UK on an interactive map.",
-};
+  path: "/map",
+});
 
 export default async function MapPage() {
   const entries = await getDirectoryEntries();

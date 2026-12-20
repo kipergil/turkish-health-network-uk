@@ -20,6 +20,7 @@ import {
   SITE_TAGLINE,
 } from "@/lib/constants/site";
 import { JsonLd } from "@/components/seo/json-ld";
+import { buildMetadata } from "@/lib/seo/page-metadata";
 import { websiteJsonLd } from "@/lib/seo/structured-data";
 import {
   getAllOrganizations,
@@ -30,10 +31,14 @@ import {
 } from "@/lib/data";
 
 export const metadata: Metadata = {
+  ...buildMetadata({
+    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
+    path: "/",
+  }),
   // The root layout's title template only applies to child segments, so the
   // homepage sets the full title itself to keep the site name in it.
   title: { absolute: `${SITE_NAME} — ${SITE_TAGLINE}` },
-  description: SITE_DESCRIPTION,
 };
 
 export default async function HomePage() {

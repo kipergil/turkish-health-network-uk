@@ -42,6 +42,7 @@ export function ProfileFacts({
   metaParts,
   reviewSummary,
   updatedAt,
+  registration,
   language,
 }: {
   nhsStatus: NhsStatus;
@@ -54,6 +55,8 @@ export function ProfileFacts({
   metaParts: readonly (string | undefined | null | false)[];
   reviewSummary: ReviewSummary | null;
   updatedAt: string;
+  /** Registration line (regulator, number, link to the public register). */
+  registration?: ReactNode;
   language: UiLanguageCode;
 }) {
   const meta = metaParts.filter(Boolean).join(" · ");
@@ -102,6 +105,7 @@ export function ProfileFacts({
 
       <p className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         {meta ? <span>{meta}</span> : null}
+        {registration ? <span>{registration}</span> : null}
         {reviewSummary ? (
           <a href="#reviews" className="hover:underline">
             <RatingSummary summary={reviewSummary} language={language} />
@@ -123,12 +127,18 @@ export function ProfileFacts({
 export function ProfileHeader({
   photo,
   title,
+  subtitle,
   facts,
+  primaryActions,
   actions,
 }: {
   photo: ReactNode;
   title: string;
+  /** One line saying what this is and where, e.g. "Turkish-speaking dentist in London N4". */
+  subtitle?: string;
   facts: ReactNode;
+  /** The main ways to act (call, directions); rendered above the utility actions. */
+  primaryActions?: ReactNode;
   actions: ReactNode;
 }) {
   return (
@@ -138,8 +148,26 @@ export function ProfileHeader({
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
           {title}
         </h1>
+        {subtitle ? (
+          <p className="text-muted-foreground mt-1 text-base sm:text-lg">
+            {subtitle}
+          </p>
+        ) : null}
         {facts}
-        <div className="mt-4 flex flex-wrap items-center gap-2">{actions}</div>
+        {primaryActions ? (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {primaryActions}
+          </div>
+        ) : null}
+        <div
+          className={
+            primaryActions
+              ? "mt-2 flex flex-wrap items-center gap-2"
+              : "mt-4 flex flex-wrap items-center gap-2"
+          }
+        >
+          {actions}
+        </div>
       </div>
     </header>
   );

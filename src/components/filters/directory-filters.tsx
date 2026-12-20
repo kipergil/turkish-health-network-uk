@@ -15,8 +15,10 @@ import {
 import { t } from "@/lib/i18n/messages";
 import {
   ActiveFilterChips,
+  FILTER_PARAM_KEYS,
   type ActiveFilterChip,
 } from "@/components/filters/filters-disclosure";
+import { cn } from "@/lib/utils";
 
 export interface FilterOption {
   slug: string;
@@ -34,6 +36,12 @@ export interface DirectoryFiltersProps {
   languageOptions: LanguageCode[];
   /** Omit to leave the listing in its default order — only provider listing pages pass this. */
   sortOptions?: SortOption[];
+  /** Cities that have at least one entry; omit to hide the city filter. */
+  cityOptions?: string[];
+  /** `sidebar` stacks every field in one column for the desktop filter panel. */
+  layout?: "bar" | "sidebar";
+  /** Keeps field ids unique when the panel is rendered twice (sidebar + mobile sheet). */
+  idPrefix?: string;
   /** UI language for filter labels; defaults to English. */
   language?: UiLanguage;
 }
@@ -45,6 +53,9 @@ export function DirectoryFilters({
   insuranceOptions,
   languageOptions,
   sortOptions,
+  cityOptions,
+  layout = "bar",
+  idPrefix = "filter",
   language = DEFAULT_LANGUAGE,
 }: DirectoryFiltersProps) {
   const router = useRouter();
@@ -77,7 +88,19 @@ export function DirectoryFilters({
     [updateParam],
   );
 
-  const hasActiveFilters = searchParams.size > 0;
+  const hasActiveFilters = FILTER_PARAM_KEYS.some((key) => {
+    const value = searchParams.get(key);
+    return value !== null && value !== "" && value !== ALL_VALUE;
+  });
+
+  const clearFilters = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    for (const key of FILTER_PARAM_KEYS) params.delete(key);
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, {
+      scroll: false,
+    });
+  };
 
   const nhsKey = (value: string) =>
     value === "nhs"
@@ -121,19 +144,49 @@ export function DirectoryFilters({
   if (searchParams.get("turkish") === "1") {
     chips.push({ key: "turkish", label: t("filter_turkish_only", language) });
   }
+  const city = searchParams.get("city");
+  if (city && city !== ALL_VALUE) {
+    chips.push({ key: "city", label: city });
+  }
 
   const field = "flex min-w-0 flex-col gap-1.5";
 
   return (
     <div>
-      <div className="border-border bg-card grid grid-cols-1 gap-3 rounded-lg border p-4 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] lg:items-end">
+      <div
+        className={cn(
+          "border-border bg-card grid grid-cols-1 gap-3 rounded-lg border p-4",
+          layout === "bar" &&
+            "sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] lg:items-end",
+        )}
+      >
+        {cityOptions && cityOptions.length > 1 ? (
+          <div className={field}>
+            <Label htmlFor={`${idPrefix}-city`}>
+              {t("filter_city", language)}
+            </Label>
+            <FilterCombobox
+              id={`${idPrefix}-city`}
+              language={language}
+              value={searchParams.get("city") ?? ALL_VALUE}
+              onValueChange={(value) => updateParam("city", value)}
+              allValue={ALL_VALUE}
+              allLabel={t("filter_all_cities", language)}
+              options={cityOptions.map((option) => ({
+                value: option,
+                label: option,
+              }))}
+            />
+          </div>
+        ) : null}
+
         {specialityOptions && specialityOptions.length > 0 ? (
           <div className={field}>
-            <Label htmlFor="filter-speciality">
+            <Label htmlFor={`${idPrefix}-speciality`}>
               {t("filter_speciality", language)}
             </Label>
             <FilterCombobox
-              id="filter-speciality"
+              id={`${idPrefix}-speciality`}
               language={language}
               value={searchParams.get("speciality") ?? ALL_VALUE}
               onValueChange={(value) => updateParam("speciality", value)}
@@ -148,11 +201,11 @@ export function DirectoryFilters({
         ) : null}
 
         <div className={field}>
-          <Label htmlFor="filter-nhs">
+          <Label htmlFor={`${idPrefix}-nhs`}>
             {t("filter_nhs_private", language)}
           </Label>
           <FilterCombobox
-            id="filter-nhs"
+            id={`${idPrefix}-nhs`}
             language={language}
             value={searchParams.get("nhs") ?? ALL_VALUE}
             onValueChange={(value) => updateParam("nhs", value)}
@@ -165,11 +218,11 @@ export function DirectoryFilters({
         </div>
 
         <div className={field}>
-          <Label htmlFor="filter-language">
+          <Label htmlFor={`${idPrefix}-language`}>
             {t("filter_language", language)}
           </Label>
           <FilterCombobox
-            id="filter-language"
+            id={`${idPrefix}-language`}
             language={language}
             value={searchParams.get("lang") ?? ALL_VALUE}
             onValueChange={(value) => updateParam("lang", value)}
@@ -183,11 +236,11 @@ export function DirectoryFilters({
         </div>
 
         <div className={field}>
-          <Label htmlFor="filter-insurance">
+          <Label htmlFor={`${idPrefix}-insurance`}>
             {t("filter_insurance", language)}
           </Label>
           <FilterCombobox
-            id="filter-insurance"
+            id={`${idPrefix}-insurance`}
             language={language}
             value={searchParams.get("insurance") ?? ALL_VALUE}
             onValueChange={(value) => updateParam("insurance", value)}
@@ -202,9 +255,11 @@ export function DirectoryFilters({
 
         {sortOptions && sortOptions.length > 0 ? (
           <div className={field}>
-            <Label htmlFor="filter-sort">{t("filter_sort_by", language)}</Label>
+            <Label htmlFor={`${idPrefix}-sort`}>
+              {t("filter_sort_by", language)}
+            </Label>
             <FilterCombobox
-              id="filter-sort"
+              id={`${idPrefix}-sort`}
               language={language}
               value={searchParams.get("sort") ?? ALL_VALUE}
               onValueChange={(value) => updateParam("sort", value)}
@@ -218,13 +273,18 @@ export function DirectoryFilters({
           </div>
         ) : null}
 
-        <div className="flex h-9 items-center gap-2 sm:col-span-2 lg:col-span-1">
+        <div
+          className={cn(
+            "flex h-9 items-center gap-2",
+            layout === "bar" && "sm:col-span-2 lg:col-span-1",
+          )}
+        >
           <Checkbox
-            id="filter-turkish"
+            id={`${idPrefix}-turkish`}
             checked={searchParams.get("turkish") === "1"}
             onCheckedChange={(checked) => toggleTurkish(checked === true)}
           />
-          <Label htmlFor="filter-turkish" className="font-normal">
+          <Label htmlFor={`${idPrefix}-turkish`} className="font-normal">
             {t("filter_turkish_only", language)}
           </Label>
         </div>
@@ -233,8 +293,11 @@ export function DirectoryFilters({
           <Button
             variant="ghost"
             size="sm"
-            className="w-full sm:col-span-2 lg:col-span-1 lg:w-auto"
-            onClick={() => router.replace(pathname, { scroll: false })}
+            className={cn(
+              "w-full",
+              layout === "bar" && "sm:col-span-2 lg:col-span-1 lg:w-auto",
+            )}
+            onClick={clearFilters}
           >
             {t("filter_clear", language)}
           </Button>

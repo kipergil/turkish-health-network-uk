@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { buildMetadata } from "@/lib/seo/page-metadata";
 import {
   Coffee,
   HeartPulse,
@@ -10,11 +12,12 @@ import { Button } from "@/components/ui/button";
 import { PageBreadcrumbs } from "@/components/shared/page-breadcrumbs";
 import { KOFI_URL, SITE_NAME } from "@/lib/constants/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "About",
   description:
     "About Turkish Health UK — a community-maintained, open-source directory of Turkish-speaking healthcare across the United Kingdom.",
-};
+  path: "/about",
+});
 
 const VALUES = [
   {
@@ -79,6 +82,73 @@ export default function AboutPage() {
           </div>
         ))}
       </dl>
+
+      <h2
+        id="how-listings-work"
+        className="mt-10 scroll-mt-24 text-lg font-semibold"
+      >
+        How listings work
+      </h2>
+      <p className="text-muted-foreground mt-2">
+        Every listing starts as a recommendation from someone in the
+        Turkish-speaking community, most often shared in community WhatsApp
+        groups. We then look for the practitioner or place in public sources:
+        the professional register (GMC, GDC, HCPC and others), the Care Quality
+        Commission, and the clinic&apos;s own website.
+      </p>
+      <ul className="text-muted-foreground mt-3 list-disc space-y-1.5 pl-5">
+        <li>
+          <strong className="text-foreground">Verified</strong> means the
+          details on the profile matched a public source when we checked. It is
+          a statement about the details, not a recommendation of the person.
+        </li>
+        <li>
+          Profiles without the mark are community recommendations we could not
+          confirm, or have not yet checked.
+        </li>
+        <li>
+          Where a registration number is shown, the profile links to the
+          regulator&apos;s register so you can check it yourself.
+        </li>
+        <li>
+          Each profile shows when it was last updated. Details change; always
+          confirm with the provider before you travel or pay.
+        </li>
+      </ul>
+      <p className="text-muted-foreground mt-3">
+        Nothing here is medical advice. See the{" "}
+        <Link href="/terms" className="text-primary underline">
+          Terms &amp; Disclaimer
+        </Link>{" "}
+        for the full picture.
+      </p>
+
+      <h2 className="mt-10 text-lg font-semibold">Who runs this</h2>
+      <p className="text-muted-foreground mt-2">
+        {SITE_NAME} is an independent, volunteer-run project from within the UK
+        Turkish-speaking community. It is not a healthcare provider and is not
+        affiliated with the NHS or any clinic listed. Listings are free and
+        cannot be bought. There are no adverts and no sponsored placements.
+      </p>
+
+      <h2 className="mt-10 text-lg font-semibold">
+        Corrections, removals and contact
+      </h2>
+      <p className="text-muted-foreground mt-2">
+        If something is wrong or out of date, use the Report an issue button on
+        that profile. To add someone,{" "}
+        <Link href="/suggest" className="text-primary underline">
+          suggest a listing
+        </Link>
+        . If you are listed and want your entry changed or removed, tell us the
+        same way and we will act on it. For anything else, the Send feedback
+        button at the bottom of every page reaches the maintainer directly. How
+        personal data is handled is set out in the{" "}
+        <Link href="/privacy" className="text-primary underline">
+          Privacy Policy
+        </Link>
+        .
+      </p>
 
       <h2 className="mt-10 text-lg font-semibold">Get involved</h2>
       <p className="text-muted-foreground mt-2">

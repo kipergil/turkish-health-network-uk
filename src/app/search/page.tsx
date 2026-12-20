@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo/page-metadata";
 import { SearchExperience } from "@/components/search/search-experience";
 import { getDirectoryEntries } from "@/lib/directory";
 import { getAllTurkeyReferrals } from "@/lib/data";
 import { getCurrentLanguage } from "@/lib/i18n/current-language";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Search",
   description:
     "Search the whole Turkish Health UK directory of doctors, dentists, psychologists, physiotherapists, dietitians, clinics, hospitals and pharmacies, plus recommended doctors and clinics in Turkey.",
-};
+  path: "/search",
+  index: false,
+});
 
 export default async function SearchPage({
   searchParams,

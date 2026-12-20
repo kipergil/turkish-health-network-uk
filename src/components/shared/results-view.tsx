@@ -14,30 +14,36 @@ import { EmptyState } from "@/components/shared/empty-state";
 export function ResultsView({
   mapEntries,
   totalCount,
+  toolbar,
   children,
 }: {
   mapEntries: MapEntry[];
   totalCount: number;
+  /** Shown on the same row as the list/map switch (result count, sort). */
+  toolbar?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <Tabs defaultValue="list">
-      <TabsList className="group-data-horizontal/tabs:h-10">
-        <TabsTrigger
-          value="list"
-          className="text-muted-foreground data-active:text-foreground gap-1.5 px-4"
-        >
-          <List className="size-4" aria-hidden="true" />
-          List
-        </TabsTrigger>
-        <TabsTrigger
-          value="map"
-          className="text-muted-foreground data-active:text-foreground gap-1.5 px-4"
-        >
-          <MapIcon className="size-4" aria-hidden="true" />
-          Map
-        </TabsTrigger>
-      </TabsList>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div className="min-w-0">{toolbar}</div>
+        <TabsList className="group-data-horizontal/tabs:h-10">
+          <TabsTrigger
+            value="list"
+            className="text-muted-foreground data-active:text-foreground gap-1.5 px-4"
+          >
+            <List className="size-4" aria-hidden="true" />
+            List
+          </TabsTrigger>
+          <TabsTrigger
+            value="map"
+            className="text-muted-foreground data-active:text-foreground gap-1.5 px-4"
+          >
+            <MapIcon className="size-4" aria-hidden="true" />
+            Map
+          </TabsTrigger>
+        </TabsList>
+      </div>
 
       <TabsContent value="list" className="mt-4">
         {children}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getCurrentLanguage } from "@/lib/i18n/current-language";
 import { Coffee, HeartPulse, Info, MessageCircle } from "lucide-react";
 import {
   PROVIDER_NAV_ITEMS,
@@ -12,8 +13,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { KOFI_URL, SITE_NAME, SITE_TAGLINE } from "@/lib/constants/site";
 
-export function SiteFooter() {
+export async function SiteFooter() {
   const year = new Date().getFullYear();
+  const language = await getCurrentLanguage();
 
   return (
     <footer className="border-border bg-muted/50 border-t">
@@ -156,18 +158,34 @@ export function SiteFooter() {
               className="text-primary mt-0.5 size-4 shrink-0"
               aria-hidden="true"
             />
-            <div className="space-y-2">
-              <p>
-                Bu sitedeki tüm kişi ve kurumlar, arkadaş tavsiyelerinden
-                (WhatsApp) derlenmiştir ve doğrulanmamıştır. Site tıbbi tavsiye
-                değildir ve hiçbir kişi veya kurum için tavsiye anlamına gelmez;
-                lütfen kendi araştırmanızı yapın ve buradaki bilgilere
-                güvenmeyin.
+            {/*
+              One language at a time, matching the page: showing both made
+              every English page carry a block of Turkish (and the reverse).
+              The wording also says what the "Verified" mark does and does
+              not mean, since a flat "nothing here is verified" contradicted
+              the mark shown on checked profiles.
+            */}
+            {language === "tr" ? (
+              <p lang="tr">
+                Bu sitedeki kişi ve kurumlar, WhatsApp üzerinden paylaşılan
+                arkadaş tavsiyelerinden derlenmiştir. Çoğu kontrol edilmemiştir;
+                &ldquo;Doğrulanmış&rdquo; işareti yalnızca bilgilerin kamuya
+                açık bir kaynakla karşılaştırıldığını gösterir, tavsiye anlamına
+                gelmez. Site tıbbi tavsiye değildir; lütfen kendi araştırmanızı
+                yapın ve buradaki bilgilere güvenmeyin.{" "}
+                <Link
+                  href="/terms"
+                  className="text-primary font-medium underline"
+                >
+                  Koşullar ve sorumluluk reddi
+                </Link>
               </p>
-              <p className="border-primary/15 border-t pt-2">
-                Every listing comes from friends&apos; recommendations shared on
-                WhatsApp and has not been verified. This site is not medical
-                advice or a recommendation of anyone listed. Do your own
+            ) : (
+              <p>
+                Listings come from friends&apos; recommendations shared on
+                WhatsApp. Most have not been checked; a Verified mark means only
+                that the details were compared with a public source, not that we
+                recommend anyone. This site is not medical advice. Do your own
                 research and do not rely on anything written here.{" "}
                 <Link
                   href="/terms"
@@ -176,12 +194,16 @@ export function SiteFooter() {
                   Terms &amp; disclaimer
                 </Link>
               </p>
-            </div>
+            )}
           </div>
           <p className="text-muted-foreground text-sm">
             © {year} {SITE_NAME}. Community-maintained, open-source directory.{" "}
             <Link href="/terms" className="hover:text-primary underline">
               Terms &amp; disclaimer
+            </Link>
+            {" · "}
+            <Link href="/privacy" className="hover:text-primary underline">
+              Privacy policy
             </Link>
           </p>
         </div>

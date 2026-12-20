@@ -22,13 +22,15 @@ export function isProviderSortOption(
   return (PROVIDER_SORT_OPTIONS as readonly string[]).includes(value);
 }
 
-export const PROVIDER_SORT_UI_OPTIONS: { value: ProviderSortOption; label: string }[] =
-  [
-    { value: "name", label: "Name (A–Z)" },
-    { value: "speciality", label: "Speciality" },
-    { value: "createdAt", label: "Newest added" },
-    { value: "updatedAt", label: "Recently updated" },
-  ];
+export const PROVIDER_SORT_UI_OPTIONS: {
+  value: ProviderSortOption;
+  label: string;
+}[] = [
+  { value: "name", label: "Name (A–Z)" },
+  { value: "speciality", label: "Speciality" },
+  { value: "createdAt", label: "Newest added" },
+  { value: "updatedAt", label: "Recently updated" },
+];
 
 export interface DirectoryFilterValues {
   nhs?: NhsStatus;
@@ -36,6 +38,8 @@ export interface DirectoryFilterValues {
   specialitySlug?: string;
   insuranceSlug?: string;
   turkishOnly: boolean;
+  /** City of the practice (providers) or of the address (organizations). */
+  city?: string;
   sort?: ProviderSortOption;
 }
 
@@ -59,6 +63,7 @@ export function parseDirectoryFilters(
     specialitySlug: firstValue(searchParams.speciality),
     insuranceSlug: firstValue(searchParams.insurance),
     turkishOnly: firstValue(searchParams.turkish) === "1",
+    city: firstValue(searchParams.city) || undefined,
     sort: sortRaw && isProviderSortOption(sortRaw) ? sortRaw : undefined,
   };
 }
@@ -68,6 +73,8 @@ export function filterProviders(
   filters: DirectoryFilterValues,
   specialities: readonly Speciality[],
   insurances: readonly Insurance[],
+  /** Providers have no address of their own; the caller supplies the city of their main practice. */
+  cityOf?: (provider: Provider) => string | undefined,
 ): Provider[] {
   const specialityId = specialities.find(
     (s) => s.slug === filters.specialitySlug,
@@ -81,6 +88,8 @@ export function filterProviders(
     if (filters.lang && !provider.languagesSpoken.includes(filters.lang))
       return false;
     if (filters.turkishOnly && !provider.turkishSpeaking) return false;
+    if (filters.city && cityOf && cityOf(provider) !== filters.city)
+      return false;
     if (specialityId && !provider.specialityIds.includes(specialityId))
       return false;
     if (insuranceId && !provider.insuranceIds.includes(insuranceId))
@@ -141,6 +150,8 @@ export function filterOrganizations(
     if (filters.lang && !organization.languagesSpoken.includes(filters.lang))
       return false;
     if (filters.turkishOnly && !organization.turkishSpeakingStaff) return false;
+    if (filters.city && organization.address.city !== filters.city)
+      return false;
     if (specialityId && !organization.specialityIds.includes(specialityId))
       return false;
     if (insuranceId && !organization.insuranceIds.includes(insuranceId))

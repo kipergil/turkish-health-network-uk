@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo/page-metadata";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { PageBreadcrumbs } from "@/components/shared/page-breadcrumbs";
@@ -12,10 +13,12 @@ import {
   getSpecialitiesByIds,
 } from "@/lib/data";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Favorites",
   description: "Providers and organizations you've saved.",
-};
+  path: "/favorites",
+  index: false,
+});
 
 export default async function FavoritesPage() {
   const { userId } = await auth();

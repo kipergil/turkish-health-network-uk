@@ -1,5 +1,6 @@
 import { getCurrentLanguage } from "@/lib/i18n/current-language";
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo/page-metadata";
 import { TriangleAlert } from "lucide-react";
 import { FiltersDisclosure } from "@/components/filters/filters-disclosure";
 import { PageBreadcrumbs } from "@/components/shared/page-breadcrumbs";
@@ -16,11 +17,12 @@ import {
   type SearchParamsInput,
 } from "@/lib/filtering";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Recommended in Turkey",
   description:
     "Doctors, dentists and clinics in Turkey recommended by the UK Turkish-speaking community for patients travelling for treatment. Separate from the UK network and not overseen by UK regulators.",
-};
+  path: "/turkey-doctors",
+});
 
 const KIND_ORDER: TurkeyReferralKind[] = ["doctor", "dentist", "clinic"];
 
