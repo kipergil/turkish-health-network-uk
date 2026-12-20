@@ -14,7 +14,13 @@ import { QuickSearchForm } from "@/components/search/quick-search-form";
 import { ProviderCard } from "@/components/providers/provider-card";
 import { OrganizationCard } from "@/components/organizations/organization-card";
 import { DIRECTORY_NAV_ITEMS } from "@/lib/constants/nav";
-import { SITE_DESCRIPTION, SITE_TAGLINE } from "@/lib/constants/site";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TAGLINE,
+} from "@/lib/constants/site";
+import { JsonLd } from "@/components/seo/json-ld";
+import { websiteJsonLd } from "@/lib/seo/structured-data";
 import {
   getAllOrganizations,
   getAllProviders,
@@ -24,7 +30,9 @@ import {
 } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: SITE_TAGLINE,
+  // The root layout's title template only applies to child segments, so the
+  // homepage sets the full title itself to keep the site name in it.
+  title: { absolute: `${SITE_NAME} — ${SITE_TAGLINE}` },
   description: SITE_DESCRIPTION,
 };
 
@@ -54,6 +62,7 @@ export default async function HomePage() {
 
   return (
     <div>
+      <JsonLd data={websiteJsonLd()} />
       <section className="border-border bg-hero-pattern relative isolate overflow-hidden border-b">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
           <div className="animate-fade-up">
