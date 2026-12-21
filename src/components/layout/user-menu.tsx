@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, FilePlus, ListChecks, Gavel } from "lucide-react";
+import { BadgeCheck, Heart, FilePlus, ListChecks, Gavel } from "lucide-react";
 import { SignInButton, UserButton, useUser } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n/messages";
@@ -43,6 +43,11 @@ export function UserMenu({
             label={t("nav_suggest_listing", language)}
             href="/suggest"
             labelIcon={<FilePlus className="size-4" />}
+          />
+          <UserButton.Link
+            label={t("nav_my_listings", language)}
+            href="/my-listings"
+            labelIcon={<BadgeCheck className="size-4" />}
           />
           <UserButton.Link
             label={t("nav_my_submissions", language)}
