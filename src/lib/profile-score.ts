@@ -6,10 +6,11 @@ import type { TurkeyReferral } from "@/lib/schemas/turkey-referral";
 /**
  * Profile score: how much a visitor can actually learn from, and do with, a
  * listing — a photo to recognise, a way to get in touch, somewhere to go.
- * It is derived from the record on every read rather than stored, so it can
- * never drift from the data it describes. Listings are ordered by it by
- * default, which puts the most useful profiles first and gives the thinnest
- * ones a reason to be filled in.
+ * The site derives it from the record on every read, so the order of a
+ * listing can never drift from the data; a copy is written back to Directus
+ * (lib/profile-score-sync.ts) only so editors can see it there. Listings are
+ * ordered by it by default, which puts the most useful profiles first and
+ * gives the thinnest ones a reason to be filled in.
  *
  * Each list of signals adds up to 100.
  */
@@ -174,14 +175,29 @@ export function turkeyReferralProfileScore(referral: TurkeyReferral): number {
   return total(turkeyReferralScoreSignals(referral));
 }
 
+/** A practitioner's main practice: the first organization on the record that exists. */
+export function primaryOrganizationFor(
+  provider: Pick<Provider, "organizationIds">,
+  organizationById: ReadonlyMap<string, Organization>,
+): Organization | undefined {
+  return provider.organizationIds
+    .map((id) => organizationById.get(id))
+    .find((organization) => organization !== undefined);
+}
+
 /**
- * Orders by score, best first. Ties go to verified entries, then by name, so
+ * Orders by score, best first. An editor's `scoreOverride` replaces the
+ * calculated score, so a number above 100 pins a record to the top of its
+ * list and a low one sinks it. Ties go to verified entries, then by name, so
  * the order is the same on every request.
  */
 export function sortByProfileScore<
-  T extends { name: string; verified: boolean },
+  T extends { name: string; verified: boolean; scoreOverride?: number },
 >(items: readonly T[], scoreOf: (item: T) => number): T[] {
-  const scored = items.map((item) => ({ item, score: scoreOf(item) }));
+  const scored = items.map((item) => ({
+    item,
+    score: item.scoreOverride ?? scoreOf(item),
+  }));
   scored.sort(
     (a, b) =>
       b.score - a.score ||

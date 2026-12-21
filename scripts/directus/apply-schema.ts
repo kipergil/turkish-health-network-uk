@@ -111,6 +111,8 @@ interface FieldOpts {
   tags?: boolean;
   /** Repeatable structured array (json array-of-objects) — renders `list` with sub-fields. */
   list?: { fields: Record<string, unknown>[]; template?: string };
+  /** Shown but not editable in the admin panel (the site writes it). */
+  readonly?: boolean;
 }
 
 function field(name: string, type: string, opts: FieldOpts = {}): FieldDef {
@@ -146,11 +148,29 @@ function field(name: string, type: string, opts: FieldOpts = {}): FieldDef {
     meta: {
       note: opts.note ?? null,
       required: opts.required ?? false,
+      ...(opts.readonly ? { readonly: true } : {}),
       interface: iface,
       ...(Object.keys(options).length > 0 ? { options } : {}),
     },
     schema: { is_nullable: !opts.required },
   };
+}
+
+/**
+ * The score pair on every listed collection: the site's calculated score
+ * (read-only here, written by /api/profile-scores/sync) and an editor's
+ * optional override of it.
+ */
+function scoreFields(): FieldDef[] {
+  return [
+    field("profileScore", "integer", {
+      readonly: true,
+      note: "0–100, calculated by the site from how complete this record is (photo, website, phone, address…). Updates itself after you save; don't edit.",
+    }),
+    field("scoreOverride", "integer", {
+      note: "Optional. Used instead of the calculated score when ordering lists: enter a number above 100 (e.g. 200) to pin this record to the top. Leave empty for automatic.",
+    }),
+  ];
 }
 
 // --- Shared choice lists for admin-panel dropdowns -------------------------
@@ -363,6 +383,7 @@ const collections: CollectionDef[] = [
       field("featured", "boolean"),
       field("createdAt", "date", { required: true }),
       field("updatedAt", "date", { required: true }),
+      ...scoreFields(),
     ],
   },
   {
@@ -410,6 +431,7 @@ const collections: CollectionDef[] = [
       field("featured", "boolean"),
       field("createdAt", "date", { required: true }),
       field("updatedAt", "date", { required: true }),
+      ...scoreFields(),
     ],
   },
   {
@@ -433,6 +455,7 @@ const collections: CollectionDef[] = [
       field("photoUrl", "string"),
       field("notes", "text"),
       field("verified", "boolean"),
+      ...scoreFields(),
     ],
   },
   {

@@ -37,7 +37,11 @@ import { getCurrentLanguage } from "@/lib/i18n/current-language";
 import { t } from "@/lib/i18n/messages";
 import { providerListingFaqs } from "@/lib/listing-faqs";
 import { providerDisplayName } from "@/lib/profile-labels";
-import { providerProfileScore, sortByProfileScore } from "@/lib/profile-score";
+import {
+  primaryOrganizationFor,
+  providerProfileScore,
+  sortByProfileScore,
+} from "@/lib/profile-score";
 import { itemListJsonLd } from "@/lib/seo/structured-data";
 import type { Provider } from "@/lib/schemas/provider";
 import type { Speciality } from "@/lib/schemas/speciality";
@@ -109,9 +113,7 @@ export async function ProviderListing({
     organizations.map((organization) => [organization.id, organization]),
   );
   const primaryOrganizationOf = (provider: Provider) =>
-    provider.organizationIds
-      .map((id) => organizationById.get(id))
-      .find((organization) => organization !== undefined);
+    primaryOrganizationFor(provider, organizationById);
   const cityOf = (provider: Provider) =>
     primaryOrganizationOf(provider)?.address.city;
 

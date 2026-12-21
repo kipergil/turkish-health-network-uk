@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { safeUrlSchema, slugSchema } from "@/lib/schemas/common";
+import {
+  safeUrlSchema,
+  scoreFieldsShape,
+  slugSchema,
+} from "@/lib/schemas/common";
 
 /**
  * A doctor, dentist or clinic based in Turkey, recommended within the UK
@@ -30,6 +34,7 @@ export const turkeyReferralSchema = z.object({
   photoUrl: z.string().optional(),
   notes: z.string().optional(),
   verified: z.boolean().default(false),
+  ...scoreFieldsShape,
 });
 
 export type TurkeyReferral = z.infer<typeof turkeyReferralSchema>;
