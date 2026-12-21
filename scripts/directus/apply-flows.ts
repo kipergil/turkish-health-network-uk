@@ -110,6 +110,42 @@ const flows: FlowDef[] = [
       <p><a href="${adminUrl("change_requests")}">Review in Directus</a></p>
     `.trim(),
   },
+  {
+    name: "Notify admin — new ownership claim",
+    description:
+      "Emails the admin when a member asks to manage a listing, so the claim can be checked.",
+    icon: "mail",
+    collection: "ownership_claims",
+    subject: "Ownership claim: {{$trigger.payload.subjectName}}",
+    body: `
+      <p>Someone asked to manage a listing on Turkish Health UK.</p>
+      <ul>
+        <li><strong>Listing:</strong> {{$trigger.payload.subjectName}} ({{$trigger.payload.subjectKind}} — {{$trigger.payload.subjectId}})</li>
+        <li><strong>Relationship:</strong> {{$trigger.payload.relationship}}</li>
+        <li><strong>Contact email:</strong> {{$trigger.payload.contactEmail}}</li>
+        <li><strong>Contact phone:</strong> {{$trigger.payload.contactPhone}}</li>
+        <li><strong>How to confirm:</strong> {{$trigger.payload.evidence}}</li>
+      </ul>
+      <p><a href="https://www.turkish-health-uk.xyz/admin/queue">Review in the moderation queue</a></p>
+    `.trim(),
+  },
+  {
+    name: "Notify admin — listing edited by owner",
+    description:
+      "Emails the admin each time an owner saves a change to their listing (changes go live without review).",
+    icon: "mail",
+    collection: "owner_edits",
+    subject: "Listing edited by owner: {{$trigger.payload.subjectName}}",
+    body: `
+      <p>An owner changed their listing on Turkish Health UK. The change is already live.</p>
+      <p><strong>Listing:</strong> <a href="{{$trigger.payload.profileUrl}}">{{$trigger.payload.subjectName}}</a><br/>
+      <strong>Owner:</strong> {{$trigger.payload.ownerEmail}}<br/>
+      <strong>Verified mark removed by this edit:</strong> {{$trigger.payload.verifiedRemoved}}</p>
+      <p><strong>What changed (old → new):</strong></p>
+      {{$trigger.payload.summary}}
+      <p>The full history is in Directus under <em>owner_edits</em>.</p>
+    `.trim(),
+  },
 ];
 
 const SITE_URL = (
@@ -162,11 +198,105 @@ async function ensureScoreFlow(existingNames: Set<string | null>) {
   console.log(`+ created "${SCORE_FLOW_NAME}"`);
 }
 
+const APPROVED_FLOW_NAME = "Notify owner — ownership claim approved";
+
+/**
+ * Tells the claimant their claim was approved. Triggered by the update
+ * rather than sent by the site, so approving a claim directly in Directus
+ * sends the email too. The update only carries the fields that changed, so
+ * the claim is read back for the address to write to.
+ */
+async function ensureApprovedFlow(existingNames: Set<string | null>) {
+  if (existingNames.has(APPROVED_FLOW_NAME)) {
+    console.log(`= "${APPROVED_FLOW_NAME}" already exists, skipping`);
+    return;
+  }
+
+  const flow = await directus.request(
+    createFlow({
+      name: APPROVED_FLOW_NAME,
+      icon: "mail",
+      description:
+        "Emails the claimant when their claim to manage a listing is approved.",
+      status: "active",
+      trigger: "event",
+      accountability: "all",
+      options: {
+        type: "action",
+        scope: ["items.update"],
+        collections: ["ownership_claims"],
+      },
+    }),
+  );
+  // Created last-to-first, each pointing at the one that follows it.
+  const mail = await directus.request(
+    createOperation({
+      name: "Email the owner",
+      key: "send_owner_email",
+      type: "mail",
+      position_x: 55,
+      position_y: 1,
+      flow: flow.id,
+      options: {
+        to: ["{{read_claim.contactEmail}}"],
+        subject:
+          "Your listing claim was approved / Sahiplik talebiniz onaylandı — Turkish Health UK",
+        type: "wysiwyg",
+        body: `
+          <p>Hello,</p>
+          <p>Your claim for <strong>{{read_claim.subjectName}}</strong> on Turkish Health UK has been approved. You can now keep the listing up to date yourself — name, photo, description, specialities, contact details and more.</p>
+          <p><a href="${SITE_URL}/my-listings">Manage your listing</a></p>
+          <p>Sign in with the same account you used to send the claim.</p>
+          <hr/>
+          <p>Merhaba,</p>
+          <p>Turkish Health UK üzerindeki <strong>{{read_claim.subjectName}}</strong> kaydı için sahiplik talebiniz onaylandı. Artık kaydınızı kendiniz güncel tutabilirsiniz: isim, fotoğraf, tanıtım yazısı, uzmanlık, iletişim bilgileri ve daha fazlası.</p>
+          <p><a href="${SITE_URL}/my-listings">Kaydınızı yönetin</a></p>
+          <p>Talebi gönderirken kullandığınız hesapla giriş yapın.</p>
+        `.trim(),
+      },
+    }),
+  );
+  const condition = await directus.request(
+    createOperation({
+      name: "Was it just approved?",
+      key: "is_approved",
+      type: "condition",
+      position_x: 37,
+      position_y: 1,
+      flow: flow.id,
+      resolve: mail.id,
+      options: {
+        filter: { $trigger: { payload: { status: { _eq: "approved" } } } },
+      },
+    }),
+  );
+  const read = await directus.request(
+    createOperation({
+      name: "Read the claim",
+      key: "read_claim",
+      type: "item-read",
+      position_x: 19,
+      position_y: 1,
+      flow: flow.id,
+      resolve: condition.id,
+      options: {
+        collection: "ownership_claims",
+        key: "{{$trigger.keys[0]}}",
+        permissions: "$full",
+        query: { fields: ["status", "contactEmail", "subjectName"] },
+      },
+    }),
+  );
+  await directus.request(updateFlow(flow.id, { operation: read.id }));
+  console.log(`+ created "${APPROVED_FLOW_NAME}"`);
+}
+
 async function main() {
   const existing = await directus.request(readFlows());
   const existingNames = new Set(existing.map((f) => f.name));
 
   await ensureScoreFlow(existingNames);
+  await ensureApprovedFlow(existingNames);
 
   for (const def of flows) {
     if (existingNames.has(def.name)) {

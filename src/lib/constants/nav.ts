@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  BadgeCheck,
   Stethoscope,
   Smile,
   Brain,
@@ -204,6 +205,13 @@ export const MEMBER_NAV_ITEMS: NavItem[] = [
     href: "/suggest",
     description: "Suggest a doctor, clinic or organization to add",
     icon: FilePlus,
+  },
+  {
+    label: "My listings",
+    labelKey: "nav_my_listings",
+    href: "/my-listings",
+    description: "Listings you've claimed and can manage",
+    icon: BadgeCheck,
   },
   {
     label: "My submissions",

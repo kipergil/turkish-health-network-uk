@@ -6,6 +6,7 @@ import {
   Accessibility as AccessibilityIcon,
 } from "lucide-react";
 import { AccessibilityBadges } from "@/components/shared/accessibility-badges";
+import { ClaimProfileSlot } from "@/components/ownership/claim-profile-card";
 import { ChangeRequestDialog } from "@/components/shared/change-request-dialog";
 import { ContactCard } from "@/components/profile/contact-card";
 import { PracticeLocations } from "@/components/profile/practice-locations";
@@ -442,6 +443,12 @@ export async function ProviderProfileView({
               geo={primaryOrganization.geo}
             />
           ) : null}
+          <ClaimProfileSlot
+            subjectKind="provider"
+            subjectId={provider.id}
+            userId={userId}
+            language={language}
+          />
         </aside>
       </div>
 

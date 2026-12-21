@@ -62,6 +62,13 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
           once approved. Please do not include medical details about yourself or
           anyone else.
         </p>
+        <p>
+          <strong>When you claim a listing.</strong> If you ask to manage your
+          own listing, we keep the contact email, phone number and note you give
+          us to confirm it is yours. Only our team sees these; they are not
+          published. The details and photo you then add to the listing itself
+          are published on it, and we keep a record of the changes you make.
+        </p>
       </>
     ),
   },
@@ -98,10 +105,11 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
           care in their own language (our legitimate interest, and theirs).
         </p>
         <p>
-          If you are listed and want your details corrected or removed, use the
-          Report an issue button on your profile or the Send feedback button in
-          the footer. We act on removal requests from the person or organisation
-          concerned.
+          If you are listed, you can claim your listing from its page and, once
+          we have confirmed it is yours, keep its details up to date yourself.
+          To have details corrected or removed instead, use the Report an issue
+          button on your profile or the Send feedback button in the footer. We
+          act on removal requests from the person or organisation concerned.
         </p>
       </>
     ),

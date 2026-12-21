@@ -6,11 +6,15 @@ import {
   moderateListingSuggestionAction,
   moderateReviewAction,
 } from "@/lib/actions/member-actions";
+import { moderateOwnershipClaimAction } from "@/lib/actions/ownership-actions";
+import { RELATIONSHIP_LABELS } from "@/lib/ownership";
 import {
   getAllOrganizations,
   getAllProviders,
+  getAppUserEmail,
   getPendingChangeRequests,
   getPendingListingSuggestions,
+  getPendingOwnershipClaims,
   getPendingReviews,
 } from "@/lib/data";
 import { directusItemAdminUrl } from "@/lib/directus/admin-url";
@@ -43,14 +47,31 @@ export default async function AdminQueuePage() {
     notFound();
   }
 
-  const [reviews, suggestions, changeRequests, providers, organizations] =
-    await Promise.all([
-      getPendingReviews(),
-      getPendingListingSuggestions(),
-      getPendingChangeRequests(),
-      getAllProviders(),
-      getAllOrganizations(),
-    ]);
+  const [
+    reviews,
+    suggestions,
+    changeRequests,
+    ownershipClaims,
+    providers,
+    organizations,
+  ] = await Promise.all([
+    getPendingReviews(),
+    getPendingListingSuggestions(),
+    getPendingChangeRequests(),
+    getPendingOwnershipClaims(),
+    getAllProviders(),
+    getAllOrganizations(),
+  ]);
+  // The address the claimant signed up with, to set against the one they
+  // gave on the form.
+  const accountEmailByUser = new Map(
+    await Promise.all(
+      [...new Set(ownershipClaims.map((claim) => claim.userId))].map(
+        async (userId) =>
+          [userId, (await getAppUserEmail(userId)) ?? "unknown"] as const,
+      ),
+    ),
+  );
 
   const subjectNameById = new Map<string, string>();
   for (const provider of providers) {
@@ -71,10 +92,109 @@ export default async function AdminQueuePage() {
         Moderation queue
       </h1>
       <p className="text-muted-foreground mt-2 max-w-2xl">
-        Pending reviews and suggested listings, oldest first. Approving a
-        suggestion just marks it reviewed — you still add the real
+        Pending ownership claims, reviews and suggested listings, oldest first.
+        Approving a suggestion just marks it reviewed — you still add the real
         provider/organization record in Directus yourself.
       </p>
+
+      <section aria-labelledby="ownership-claims-heading" className="mt-10">
+        <h2 id="ownership-claims-heading" className="text-lg font-semibold">
+          Ownership claims ({ownershipClaims.length})
+        </h2>
+        <p className="text-muted-foreground mt-1 text-sm">
+          Approving lets the claimant edit the listing straight away — name,
+          photo, description, specialities, registration, contact details — and
+          emails them to say so. You get an email for each change they make. To
+          take access back later, set the claim to “revoked” in Directus.
+        </p>
+        {ownershipClaims.length === 0 ? (
+          <div className="mt-3">
+            <EmptyState
+              title="No claims waiting"
+              description="Requests from practitioners and practices to manage their own listing will show up here."
+            />
+          </div>
+        ) : (
+          <div className="mt-3 space-y-3">
+            {ownershipClaims.map((claim) => {
+              const subjectAdminUrl = directusItemAdminUrl(
+                claim.subjectKind === "provider"
+                  ? "providers"
+                  : "organizations",
+                claim.subjectId,
+              );
+              return (
+                <Card key={claim.id}>
+                  <CardHeader>
+                    <CardTitle className="flex flex-wrap items-center gap-2 text-base">
+                      {subjectNameById.get(claim.subjectId) ??
+                        claim.subjectName ??
+                        claim.subjectId}
+                      <Badge variant="outline">
+                        {RELATIONSHIP_LABELS[claim.subjectKind][
+                          claim.relationship
+                        ] ?? claim.relationship}
+                      </Badge>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3 text-sm">
+                    <p className="text-foreground whitespace-pre-line">
+                      {claim.evidence}
+                    </p>
+                    <dl className="text-muted-foreground grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+                      <dt>Contact email</dt>
+                      <dd className="text-foreground">{claim.contactEmail}</dd>
+                      <dt>Account email</dt>
+                      <dd className="text-foreground">
+                        {accountEmailByUser.get(claim.userId)}
+                      </dd>
+                      {claim.contactPhone ? (
+                        <>
+                          <dt>Phone</dt>
+                          <dd className="text-foreground">
+                            {claim.contactPhone}
+                          </dd>
+                        </>
+                      ) : null}
+                      <dt>Submitted</dt>
+                      <dd>
+                        {new Date(claim.createdAt).toLocaleDateString("en-GB")}
+                      </dd>
+                    </dl>
+                    <div className="flex flex-wrap gap-2">
+                      {subjectAdminUrl ? (
+                        <DirectusEditLink href={subjectAdminUrl} />
+                      ) : null}
+                      <form
+                        action={moderateOwnershipClaimAction.bind(
+                          null,
+                          claim.id,
+                          "approved",
+                        )}
+                      >
+                        <Button type="submit" size="sm">
+                          Approve
+                        </Button>
+                      </form>
+                      <form
+                        action={moderateOwnershipClaimAction.bind(
+                          null,
+                          claim.id,
+                          "rejected",
+                        )}
+                      >
+                        <Button type="submit" size="sm" variant="outline">
+                          Reject
+                        </Button>
+                      </form>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       <section aria-labelledby="reviews-heading" className="mt-10">
         <h2 id="reviews-heading" className="text-lg font-semibold">

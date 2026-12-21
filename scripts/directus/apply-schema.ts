@@ -228,6 +228,17 @@ const changeRequestStatusChoices: Choice[] = [
   { text: "Resolved", value: "resolved" },
   { text: "Rejected", value: "rejected" },
 ];
+const ownershipRelationshipChoices: Choice[] = [
+  { text: "This is me", value: "self" },
+  { text: "Owns or runs the practice", value: "owner" },
+  { text: "Manages the listing", value: "manager" },
+];
+const ownershipClaimStatusChoices: Choice[] = [
+  { text: "Pending", value: "pending" },
+  { text: "Approved", value: "approved" },
+  { text: "Rejected", value: "rejected" },
+  { text: "Revoked", value: "revoked" },
+];
 const pageStatusChoices: Choice[] = [
   { text: "Draft", value: "draft" },
   { text: "Published", value: "published" },
@@ -593,6 +604,77 @@ const collections: CollectionDef[] = [
       field("status", "string", {
         required: true,
         choices: changeRequestStatusChoices,
+      }),
+      field("createdAt", "timestamp", { required: true }),
+    ],
+  },
+  {
+    collection: "ownership_claims",
+    note: "A member's claim to manage a provider/organization listing. Approved claims are what let an owner edit their listing.",
+    fields: [
+      uuidPk(),
+      field("subjectKind", "string", {
+        required: true,
+        choices: subjectKindChoices,
+      }),
+      field("subjectId", "string", {
+        required: true,
+        note: "The id of the provider or organization being claimed.",
+      }),
+      field("subjectName", "string", {
+        note: "The listing's name when it was claimed.",
+      }),
+      field("userId", "string", {
+        required: true,
+        note: "Clerk user id of the claimant (see app_users).",
+      }),
+      field("relationship", "string", {
+        required: true,
+        choices: ownershipRelationshipChoices,
+      }),
+      field("contactEmail", "string", { required: true }),
+      field("contactPhone", "string"),
+      field("evidence", "text", {
+        required: true,
+        note: "What the claimant gave us to confirm the listing is theirs.",
+      }),
+      field("status", "string", {
+        required: true,
+        note: "approved = the claimant can edit the listing. Set to revoked to take that away.",
+        choices: ownershipClaimStatusChoices,
+      }),
+      field("createdAt", "timestamp", { required: true }),
+      field("reviewedAt", "timestamp"),
+    ],
+  },
+  {
+    collection: "owner_edits",
+    note: "A change an owner saved to their own listing. Written by the site; a Flow emails each one to the admin.",
+    fields: [
+      uuidPk(),
+      field("subjectName", "string", { required: true }),
+      field("subjectKind", "string", {
+        required: true,
+        choices: subjectKindChoices,
+      }),
+      field("subjectId", "string", { required: true }),
+      field("profileUrl", "string", { required: true }),
+      field("ownerEmail", "string", { required: true }),
+      field("userId", "string", {
+        required: true,
+        note: "Clerk user id of the owner.",
+      }),
+      field("claimId", "string", {
+        required: true,
+        note: "The ownership_claims item that allowed this edit.",
+      }),
+      field("summary", "text", {
+        required: true,
+        interface: "input-rich-text-html",
+        note: "What changed (old → new), as HTML built by the site.",
+      }),
+      field("verifiedRemoved", "boolean", {
+        note: "True when this edit changed the name or registration, which takes the Verified mark off the listing.",
       }),
       field("createdAt", "timestamp", { required: true }),
     ],

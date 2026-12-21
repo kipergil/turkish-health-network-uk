@@ -9,3 +9,5 @@ export * from "@/lib/data/favorites";
 export * from "@/lib/data/reviews";
 export * from "@/lib/data/listing-suggestions";
 export * from "@/lib/data/change-requests";
+export * from "@/lib/data/ownership-claims";
+export * from "@/lib/data/owner-edits";
