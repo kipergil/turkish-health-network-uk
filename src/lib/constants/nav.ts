@@ -147,6 +147,16 @@ export const DIRECTORY_NAV_ITEMS: NavItem[] = [
   TURKEY_REFERRALS_NAV_ITEM,
 ];
 
+/** Linked from the footer only: a reference page, not a section of the directory. */
+export const NHS_BENEFITS_GUIDE_NAV_ITEM: NavItem = {
+  label: "NHS Benefits Guide",
+  labelKey: "nav_nhs_benefits_guide",
+  href: `/pages/${NHS_BENEFITS_GUIDE_SLUG}`,
+  description:
+    "How to benefit from NHS insurance and health services in the UK",
+  icon: BookOpen,
+};
+
 export const UTILITY_NAV_ITEMS: NavItem[] = [
   {
     label: "Map",
@@ -168,14 +178,6 @@ export const UTILITY_NAV_ITEMS: NavItem[] = [
     href: "/insurance",
     description: "Insurers accepted across the network",
     icon: ShieldCheck,
-  },
-  {
-    label: "NHS Benefits Guide",
-    labelKey: "nav_nhs_benefits_guide",
-    href: `/pages/${NHS_BENEFITS_GUIDE_SLUG}`,
-    description:
-      "How to benefit from NHS insurance and health services in the UK",
-    icon: BookOpen,
   },
   {
     label: "About",

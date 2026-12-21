@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import {
   ArrowRight,
-  BadgeCheck,
   FilePlus,
   MapPinned,
   Search as SearchIcon,
@@ -10,10 +9,22 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { KofiSupportBanner } from "@/components/shared/kofi-support-banner";
-import { QuickSearchForm } from "@/components/search/quick-search-form";
+import { HomeHero } from "@/components/home/home-hero";
 import { ProviderCard } from "@/components/providers/provider-card";
 import { OrganizationCard } from "@/components/organizations/organization-card";
-import { DIRECTORY_NAV_ITEMS } from "@/lib/constants/nav";
+import {
+  DIRECTORY_NAV_ITEMS,
+  GYNAECOLOGISTS_NAV_ITEM,
+  NHS_DOCTORS_NAV_ITEM,
+  PSYCHIATRISTS_NAV_ITEM,
+  TURKEY_REFERRALS_NAV_ITEM,
+} from "@/lib/constants/nav";
+import {
+  ORGANIZATION_TYPES,
+  ORGANIZATION_TYPE_ROUTES,
+  PROVIDER_CATEGORIES,
+  PROVIDER_CATEGORY_ROUTES,
+} from "@/lib/constants/categories";
 import {
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -25,8 +36,13 @@ import { websiteJsonLd } from "@/lib/seo/structured-data";
 import {
   getAllOrganizations,
   getAllProviders,
+  getAllSpecialities,
+  getAllTurkeyReferrals,
   getFeaturedOrganizations,
   getFeaturedProviders,
+  getGynaecologists,
+  getNhsDoctors,
+  getPsychiatrists,
   getSpecialitiesByIds,
 } from "@/lib/data";
 
@@ -42,13 +58,27 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [providers, organizations, featuredProviders, featuredOrganizations] =
-    await Promise.all([
-      getAllProviders(),
-      getAllOrganizations(),
-      getFeaturedProviders(3),
-      getFeaturedOrganizations(3),
-    ]);
+  const [
+    providers,
+    organizations,
+    featuredProviders,
+    featuredOrganizations,
+    specialities,
+    nhsDoctors,
+    psychiatrists,
+    gynaecologists,
+    turkeyReferrals,
+  ] = await Promise.all([
+    getAllProviders(),
+    getAllOrganizations(),
+    getFeaturedProviders(3),
+    getFeaturedOrganizations(3),
+    getAllSpecialities(),
+    getNhsDoctors(),
+    getPsychiatrists(),
+    getGynaecologists(),
+    getAllTurkeyReferrals(),
+  ]);
 
   const specialityByProvider = await Promise.all(
     featuredProviders.map(
@@ -65,61 +95,73 @@ export default async function HomePage() {
     organizations.map((organization) => organization.address.city),
   );
 
+  // How many entries sit behind each section of the directory.
+  const countByHref = new Map<string, number>([
+    ...PROVIDER_CATEGORIES.map(
+      (category) =>
+        [
+          `/${PROVIDER_CATEGORY_ROUTES[category]}`,
+          providers.filter((provider) => provider.category === category).length,
+        ] as const,
+    ),
+    ...ORGANIZATION_TYPES.map(
+      (type) =>
+        [
+          `/${ORGANIZATION_TYPE_ROUTES[type]}`,
+          organizations.filter((organization) => organization.type === type)
+            .length,
+        ] as const,
+    ),
+    [NHS_DOCTORS_NAV_ITEM.href, nhsDoctors.length],
+    [PSYCHIATRISTS_NAV_ITEM.href, psychiatrists.length],
+    [GYNAECOLOGISTS_NAV_ITEM.href, gynaecologists.length],
+    [TURKEY_REFERRALS_NAV_ITEM.href, turkeyReferrals.length],
+  ]);
+
+  // The specialities with the most practitioners, each linking to the
+  // category page where most of them are listed.
+  const specialityLinks = specialities
+    .map((speciality) => {
+      const matching = providers.filter((provider) =>
+        provider.specialityIds.includes(speciality.id),
+      );
+      const category = PROVIDER_CATEGORIES.map((candidate) => ({
+        candidate,
+        count: matching.filter((provider) => provider.category === candidate)
+          .length,
+      })).sort((a, b) => b.count - a.count)[0];
+      return { speciality, category };
+    })
+    .filter(
+      (entry): entry is typeof entry & { category: { count: number } } =>
+        entry.category !== undefined && entry.category.count > 0,
+    )
+    .sort(
+      (a, b) =>
+        b.category.count - a.category.count ||
+        a.speciality.name.localeCompare(b.speciality.name),
+    )
+    .slice(0, 6)
+    .map(({ speciality, category }) => ({
+      label: speciality.name,
+      href: `/${PROVIDER_CATEGORY_ROUTES[category.candidate]}?speciality=${speciality.slug}`,
+      count: category.count,
+    }));
+
   return (
     <div>
       <JsonLd data={websiteJsonLd()} />
-      <section className="border-border bg-hero-pattern relative isolate overflow-hidden border-b">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-          <div className="animate-fade-up">
-            <span className="border-stamp/30 bg-stamp/10 text-stamp inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium">
-              <BadgeCheck className="size-3.5" aria-hidden="true" />
-              Turkish-speaking care
-            </span>
-
-            <h1 className="mt-4 max-w-2xl text-4xl font-bold tracking-tight text-balance sm:text-5xl">
-              Turkish-speaking healthcare, across the UK.
-            </h1>
-            <p className="text-muted-foreground mt-4 max-w-xl text-lg">
-              {SITE_DESCRIPTION}
-            </p>
-
-            <div className="mt-8">
-              <QuickSearchForm />
-            </div>
-
-            <dl className="border-border bg-card divide-border mt-10 flex max-w-md divide-x border border-dashed">
-              <div className="flex-1 p-4 text-center sm:text-left">
-                <dt className="text-primary font-mono text-2xl font-bold tabular-nums">
-                  {providers.length}
-                </dt>
-                <dd className="text-muted-foreground mt-1 text-xs font-semibold tracking-wide uppercase">
-                  Practitioners
-                </dd>
-              </div>
-              <div className="flex-1 p-4 text-center sm:text-left">
-                <dt className="text-primary font-mono text-2xl font-bold tabular-nums">
-                  {organizations.length}
-                </dt>
-                <dd className="text-muted-foreground mt-1 text-xs font-semibold tracking-wide uppercase">
-                  Locations
-                </dd>
-              </div>
-              <div className="flex-1 p-4 text-center sm:text-left">
-                <dt className="text-primary font-mono text-2xl font-bold tabular-nums">
-                  {cities.size}
-                </dt>
-                <dd className="text-muted-foreground mt-1 text-xs font-semibold tracking-wide uppercase">
-                  Cities
-                </dd>
-              </div>
-            </dl>
-          </div>
-        </div>
-      </section>
+      <HomeHero
+        practitionerCount={providers.length}
+        placeCount={organizations.length}
+        cityCount={cities.size}
+        countByHref={countByHref}
+        specialityLinks={specialityLinks}
+      />
 
       <section
         aria-labelledby="browse-heading"
-        className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16"
+        className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16 lg:hidden"
       >
         <p className="text-stamp text-xs font-semibold tracking-wide uppercase">
           Directory

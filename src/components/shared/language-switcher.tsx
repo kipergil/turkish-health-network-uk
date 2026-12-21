@@ -2,6 +2,7 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { FlagIcon } from "@/components/shared/flag-icon";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -38,10 +39,8 @@ export function LanguageSwitcher({ current }: { current: LanguageCode }) {
           aria-label={`${t("change_language", current)} (${currentLanguage.label})`}
           className="gap-1.5 px-2"
         >
-          <span aria-hidden="true" className="text-base leading-none">
-            {currentLanguage.flag}
-          </span>
-          <span className="hidden sm:inline">{currentLanguage.label}</span>
+          <FlagIcon code={currentLanguage.code} />
+          <span className="hidden lg:inline">{currentLanguage.label}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40">
@@ -51,9 +50,7 @@ export function LanguageSwitcher({ current }: { current: LanguageCode }) {
             onSelect={() => handleSelect(language.code)}
             className="gap-2"
           >
-            <span aria-hidden="true" className="text-base leading-none">
-              {language.flag}
-            </span>
+            <FlagIcon code={language.code} />
             {language.label}
           </DropdownMenuItem>
         ))}

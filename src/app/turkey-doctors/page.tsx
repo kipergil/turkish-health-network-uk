@@ -16,6 +16,10 @@ import {
   parseTurkeyReferralFilters,
   type SearchParamsInput,
 } from "@/lib/filtering";
+import {
+  sortByProfileScore,
+  turkeyReferralProfileScore,
+} from "@/lib/profile-score";
 
 export const metadata: Metadata = buildMetadata({
   title: "Recommended in Turkey",
@@ -48,7 +52,11 @@ export default async function TurkeyDoctorsPage({
   ).sort((a, b) => a.localeCompare(b));
 
   const filters = parseTurkeyReferralFilters(resolvedSearchParams);
-  const filtered = filterTurkeyReferrals(referrals, filters);
+  // Within each group, the entries with the most to go on come first.
+  const filtered = sortByProfileScore(
+    filterTurkeyReferrals(referrals, filters),
+    turkeyReferralProfileScore,
+  );
 
   const language = await getCurrentLanguage();
 

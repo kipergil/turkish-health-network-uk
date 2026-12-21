@@ -37,6 +37,7 @@ import { getCurrentLanguage } from "@/lib/i18n/current-language";
 import { t } from "@/lib/i18n/messages";
 import { providerListingFaqs } from "@/lib/listing-faqs";
 import { providerDisplayName } from "@/lib/profile-labels";
+import { providerProfileScore, sortByProfileScore } from "@/lib/profile-score";
 import { itemListJsonLd } from "@/lib/seo/structured-data";
 import type { Provider } from "@/lib/schemas/provider";
 import type { Speciality } from "@/lib/schemas/speciality";
@@ -104,14 +105,15 @@ export async function ProviderListing({
       getCurrentLanguage(),
     ]);
 
-  const cityByOrganization = new Map(
-    organizations.map((organization) => [
-      organization.id,
-      organization.address.city,
-    ]),
+  const organizationById = new Map(
+    organizations.map((organization) => [organization.id, organization]),
   );
+  const primaryOrganizationOf = (provider: Provider) =>
+    provider.organizationIds
+      .map((id) => organizationById.get(id))
+      .find((organization) => organization !== undefined);
   const cityOf = (provider: Provider) =>
-    cityByOrganization.get(provider.organizationIds[0] ?? "");
+    primaryOrganizationOf(provider)?.address.city;
 
   const filters = parseDirectoryFilters(searchParams);
   const filtered = filterProviders(
@@ -133,7 +135,12 @@ export async function ProviderListing({
       ),
     ),
   );
-  const sorted = sortProviders(filtered, filters.sort, specialitiesById);
+  // With no sort chosen, the fullest profiles come first.
+  const sorted = filters.sort
+    ? sortProviders(filtered, filters.sort, specialitiesById)
+    : sortByProfileScore(filtered, (provider) =>
+        providerProfileScore(provider, primaryOrganizationOf(provider)),
+      );
 
   const filteredIds = new Set(filtered.map((provider) => provider.id));
   const mapEntries: MapEntry[] = directoryEntries
@@ -208,10 +215,15 @@ export async function ProviderListing({
 
   const filterProps = {
     language,
-    specialityOptions: specialities.map((s) => ({
-      slug: s.slug,
-      name: s.name,
-    })),
+    // Only specialities someone on this page actually has, so no option
+    // leads to an empty list.
+    specialityOptions: specialities
+      .filter((speciality) =>
+        providers.some((provider) =>
+          provider.specialityIds.includes(speciality.id),
+        ),
+      )
+      .map((s) => ({ slug: s.slug, name: s.name })),
     insuranceOptions: insurances.map((i) => ({ slug: i.slug, name: i.name })),
     languageOptions: [...LANGUAGE_CODES],
     cityOptions: cities.map(([city]) => city),

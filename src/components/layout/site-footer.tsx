@@ -4,6 +4,7 @@ import { Coffee, HeartPulse, Info, MessageCircle } from "lucide-react";
 import {
   PROVIDER_NAV_ITEMS,
   ORGANIZATION_NAV_ITEMS,
+  NHS_BENEFITS_GUIDE_NAV_ITEM,
   UTILITY_NAV_ITEMS,
   NHS_DOCTORS_NAV_ITEM,
   PSYCHIATRISTS_NAV_ITEM,
@@ -137,7 +138,7 @@ export async function SiteFooter() {
         <nav aria-label="Explore">
           <h2 className="text-foreground text-sm font-semibold">Explore</h2>
           <ul className="mt-3 flex flex-col gap-1 text-sm">
-            {UTILITY_NAV_ITEMS.map((item) => (
+            {[...UTILITY_NAV_ITEMS, NHS_BENEFITS_GUIDE_NAV_ITEM].map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
