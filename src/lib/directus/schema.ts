@@ -5,6 +5,7 @@ import type {
   Insurance,
   ListingSuggestion,
   Organization,
+  OwnershipClaim,
   Page,
   Provider,
   Review,
@@ -31,6 +32,7 @@ export interface DirectusSchema {
   reviews: Review[];
   listing_suggestions: ListingSuggestion[];
   change_requests: ChangeRequest[];
+  ownership_claims: OwnershipClaim[];
   pages: Page[];
   translations: Translation[];
 }

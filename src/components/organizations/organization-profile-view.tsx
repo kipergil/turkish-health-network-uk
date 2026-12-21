@@ -6,6 +6,7 @@ import {
   Accessibility as AccessibilityIcon,
 } from "lucide-react";
 import { AccessibilityBadges } from "@/components/shared/accessibility-badges";
+import { ClaimProfileSlot } from "@/components/ownership/claim-profile-card";
 import { ChangeRequestDialog } from "@/components/shared/change-request-dialog";
 import { ContactCard } from "@/components/profile/contact-card";
 import { OpeningHoursTable } from "@/components/profile/opening-hours-table";
@@ -327,6 +328,12 @@ export async function OrganizationProfileView({
             label={`${organization.name}, ${organization.address.city}`}
             placeQuery={placeQueryFor(organization)}
             geo={organization.geo}
+          />
+          <ClaimProfileSlot
+            subjectKind="organization"
+            subjectId={organization.id}
+            userId={userId}
+            language={language}
           />
         </aside>
       </div>

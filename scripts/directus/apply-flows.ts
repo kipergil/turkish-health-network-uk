@@ -110,6 +110,26 @@ const flows: FlowDef[] = [
       <p><a href="${adminUrl("change_requests")}">Review in Directus</a></p>
     `.trim(),
   },
+  {
+    name: "Notify admin — new ownership claim",
+    description:
+      "Emails the admin when a member asks to manage a listing, so the claim can be checked.",
+    icon: "mail",
+    collection: "ownership_claims",
+    subject:
+      "Ownership claim: {{$trigger.payload.subjectKind}} {{$trigger.payload.subjectId}}",
+    body: `
+      <p>Someone asked to manage a listing on Turkish Health UK.</p>
+      <ul>
+        <li><strong>Listing:</strong> {{$trigger.payload.subjectKind}} — {{$trigger.payload.subjectId}}</li>
+        <li><strong>Relationship:</strong> {{$trigger.payload.relationship}}</li>
+        <li><strong>Contact email:</strong> {{$trigger.payload.contactEmail}}</li>
+        <li><strong>Contact phone:</strong> {{$trigger.payload.contactPhone}}</li>
+        <li><strong>How to confirm:</strong> {{$trigger.payload.evidence}}</li>
+      </ul>
+      <p><a href="https://www.turkish-health-uk.xyz/admin/queue">Review in the moderation queue</a></p>
+    `.trim(),
+  },
 ];
 
 const SITE_URL = (

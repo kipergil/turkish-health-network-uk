@@ -11,3 +11,4 @@ export * from "@/lib/schemas/favorite";
 export * from "@/lib/schemas/review";
 export * from "@/lib/schemas/listing-suggestion";
 export * from "@/lib/schemas/change-request";
+export * from "@/lib/schemas/ownership-claim";

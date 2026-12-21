@@ -228,6 +228,17 @@ const changeRequestStatusChoices: Choice[] = [
   { text: "Resolved", value: "resolved" },
   { text: "Rejected", value: "rejected" },
 ];
+const ownershipRelationshipChoices: Choice[] = [
+  { text: "This is me", value: "self" },
+  { text: "Owns or runs the practice", value: "owner" },
+  { text: "Manages the listing", value: "manager" },
+];
+const ownershipClaimStatusChoices: Choice[] = [
+  { text: "Pending", value: "pending" },
+  { text: "Approved", value: "approved" },
+  { text: "Rejected", value: "rejected" },
+  { text: "Revoked", value: "revoked" },
+];
 const pageStatusChoices: Choice[] = [
   { text: "Draft", value: "draft" },
   { text: "Published", value: "published" },
@@ -595,6 +606,42 @@ const collections: CollectionDef[] = [
         choices: changeRequestStatusChoices,
       }),
       field("createdAt", "timestamp", { required: true }),
+    ],
+  },
+  {
+    collection: "ownership_claims",
+    note: "A member's claim to manage a provider/organization listing. Approved claims are what let an owner edit their listing.",
+    fields: [
+      uuidPk(),
+      field("subjectKind", "string", {
+        required: true,
+        choices: subjectKindChoices,
+      }),
+      field("subjectId", "string", {
+        required: true,
+        note: "The id of the provider or organization being claimed.",
+      }),
+      field("userId", "string", {
+        required: true,
+        note: "Clerk user id of the claimant (see app_users).",
+      }),
+      field("relationship", "string", {
+        required: true,
+        choices: ownershipRelationshipChoices,
+      }),
+      field("contactEmail", "string", { required: true }),
+      field("contactPhone", "string"),
+      field("evidence", "text", {
+        required: true,
+        note: "What the claimant gave us to confirm the listing is theirs.",
+      }),
+      field("status", "string", {
+        required: true,
+        note: "approved = the claimant can edit the listing. Set to revoked to take that away.",
+        choices: ownershipClaimStatusChoices,
+      }),
+      field("createdAt", "timestamp", { required: true }),
+      field("reviewedAt", "timestamp"),
     ],
   },
 ];
