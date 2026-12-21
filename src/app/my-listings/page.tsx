@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
+import { ReleaseClaimDialog } from "@/components/ownership/release-claim-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageBreadcrumbs } from "@/components/shared/page-breadcrumbs";
 import { Badge } from "@/components/ui/badge";
@@ -15,7 +16,7 @@ import {
   getAllProviders,
   getOwnershipClaimsByUser,
 } from "@/lib/data";
-import { CLAIM_STATUS_LABELS, signInPath } from "@/lib/ownership";
+import { CLAIM_STATUS_LABELS, claimPath, signInPath } from "@/lib/ownership";
 import { providerDisplayName } from "@/lib/profile-labels";
 import { buildMetadata } from "@/lib/seo/page-metadata";
 
@@ -33,7 +34,13 @@ const STATUS_NOTE = {
   rejected:
     "We couldn't confirm this claim. If that's a mistake, send it again with more detail.",
   revoked: "Your access to this listing was removed.",
+  released:
+    "You gave this listing up. It is free for someone else to claim — or for you, if you change your mind.",
+  withdrawn: "You withdrew this claim before it was reviewed.",
 } as const;
+
+/** Claims the member can start over on. */
+const CAN_CLAIM_AGAIN = new Set(["rejected", "released", "withdrawn"]);
 
 export default async function MyListingsPage() {
   const { userId } = await auth();
@@ -44,6 +51,15 @@ export default async function MyListingsPage() {
     getAllProviders(),
     getAllOrganizations(),
   ]);
+
+  // Listings the member already has a live claim on: no "claim again" there.
+  const liveSubjects = new Set(
+    claims
+      .filter(
+        (claim) => claim.status === "approved" || claim.status === "pending",
+      )
+      .map((claim) => claim.subjectId),
+  );
 
   const subjects = new Map<string, { name: string; path: string }>();
   for (const provider of providers) {
@@ -112,6 +128,26 @@ export default async function MyListingsPage() {
                     <Button asChild size="sm" variant="outline">
                       <Link href={subject.path}>View listing</Link>
                     </Button>
+                    {CAN_CLAIM_AGAIN.has(claim.status) &&
+                    !liveSubjects.has(claim.subjectId) ? (
+                      <Button asChild size="sm" variant="outline">
+                        <Link
+                          href={claimPath(claim.subjectKind, claim.subjectId)}
+                        >
+                          Claim again
+                        </Link>
+                      </Button>
+                    ) : null}
+                    {claim.status === "approved" ||
+                    claim.status === "pending" ? (
+                      <span className="ml-auto">
+                        <ReleaseClaimDialog
+                          claimId={claim.id}
+                          listingName={subject.name}
+                          approved={claim.status === "approved"}
+                        />
+                      </span>
+                    ) : null}
                   </div>
                 ) : null}
               </li>

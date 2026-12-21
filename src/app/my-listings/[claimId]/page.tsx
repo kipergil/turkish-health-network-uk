@@ -6,6 +6,7 @@ import {
   OwnerListingForm,
   type OwnerListingValues,
 } from "@/components/ownership/owner-listing-form";
+import { ReleaseClaimDialog } from "@/components/ownership/release-claim-dialog";
 import { PageBreadcrumbs } from "@/components/shared/page-breadcrumbs";
 import {
   ORGANIZATION_TYPE_ROUTES,
@@ -127,6 +128,22 @@ export default async function ManageListingPage({
             .sort((a, b) => a.name.localeCompare(b.name))}
         />
       </div>
+
+      <section
+        aria-labelledby="give-up-heading"
+        className="border-border mt-10 flex flex-wrap items-center justify-between gap-3 border-t pt-6"
+      >
+        <div>
+          <h2 id="give-up-heading" className="text-sm font-semibold">
+            No longer the right person?
+          </h2>
+          <p className="text-muted-foreground mt-1 max-w-md text-sm">
+            Give the listing up so that someone else can claim it. The listing
+            itself stays as it is.
+          </p>
+        </div>
+        <ReleaseClaimDialog claimId={claim.id} listingName={name} approved />
+      </section>
     </div>
   );
 }

@@ -238,6 +238,8 @@ const ownershipClaimStatusChoices: Choice[] = [
   { text: "Approved", value: "approved" },
   { text: "Rejected", value: "rejected" },
   { text: "Revoked", value: "revoked" },
+  { text: "Released (given up by the owner)", value: "released" },
+  { text: "Withdrawn (before review)", value: "withdrawn" },
 ];
 const pageStatusChoices: Choice[] = [
   { text: "Draft", value: "draft" },
@@ -645,6 +647,9 @@ const collections: CollectionDef[] = [
       }),
       field("createdAt", "timestamp", { required: true }),
       field("reviewedAt", "timestamp"),
+      field("releasedAt", "timestamp", {
+        note: "When the member gave the listing up or withdrew the claim.",
+      }),
     ],
   },
   {

@@ -291,12 +291,116 @@ async function ensureApprovedFlow(existingNames: Set<string | null>) {
   console.log(`+ created "${APPROVED_FLOW_NAME}"`);
 }
 
+const RELEASED_FLOW_NAME = "Notify admin — ownership given up";
+
+/**
+ * Tells the admin when a member steps back from a listing: `released` (an
+ * owner gave up a listing they managed) or `withdrawn` (a claim cancelled
+ * before review). Same shape as the approval flow above.
+ */
+async function ensureReleasedFlow(existingNames: Set<string | null>) {
+  if (existingNames.has(RELEASED_FLOW_NAME)) {
+    console.log(`= "${RELEASED_FLOW_NAME}" already exists, skipping`);
+    return;
+  }
+
+  const flow = await directus.request(
+    createFlow({
+      name: RELEASED_FLOW_NAME,
+      icon: "mail",
+      description:
+        "Emails the admin when a member gives up a listing they managed, or withdraws a claim before it was reviewed.",
+      status: "active",
+      trigger: "event",
+      accountability: "all",
+      options: {
+        type: "action",
+        scope: ["items.update"],
+        collections: ["ownership_claims"],
+      },
+    }),
+  );
+  const mail = await directus.request(
+    createOperation({
+      name: "Send email to admin",
+      key: "send_admin_email",
+      type: "mail",
+      position_x: 55,
+      position_y: 1,
+      flow: flow.id,
+      options: {
+        to: [ADMIN_EMAIL],
+        subject: "Ownership {{read_claim.status}}: {{read_claim.subjectName}}",
+        type: "wysiwyg",
+        body: `
+          <p>A member stepped back from a listing on Turkish Health UK.</p>
+          <ul>
+            <li><strong>Listing:</strong> {{read_claim.subjectName}} ({{read_claim.subjectKind}} — {{read_claim.subjectId}})</li>
+            <li><strong>What happened:</strong> {{read_claim.status}}</li>
+            <li><strong>Member:</strong> {{read_claim.contactEmail}}</li>
+            <li><strong>Relationship they gave:</strong> {{read_claim.relationship}}</li>
+          </ul>
+          <p><em>released</em> means they managed the listing and gave it up: they can no longer edit it, and their earlier changes stay on it. <em>withdrawn</em> means they cancelled a claim before it was reviewed.</p>
+          <p>The listing can now be claimed by someone else. Nothing needs doing unless you want to check the listing: <a href="${SITE_URL}/admin/queue">moderation queue</a>.</p>
+        `.trim(),
+      },
+    }),
+  );
+  const condition = await directus.request(
+    createOperation({
+      name: "Did the member step back?",
+      key: "is_released",
+      type: "condition",
+      position_x: 37,
+      position_y: 1,
+      flow: flow.id,
+      resolve: mail.id,
+      options: {
+        filter: {
+          $trigger: {
+            payload: { status: { _in: ["released", "withdrawn"] } },
+          },
+        },
+      },
+    }),
+  );
+  const read = await directus.request(
+    createOperation({
+      name: "Read the claim",
+      key: "read_claim",
+      type: "item-read",
+      position_x: 19,
+      position_y: 1,
+      flow: flow.id,
+      resolve: condition.id,
+      options: {
+        collection: "ownership_claims",
+        key: "{{$trigger.keys[0]}}",
+        permissions: "$full",
+        query: {
+          fields: [
+            "status",
+            "subjectName",
+            "subjectKind",
+            "subjectId",
+            "contactEmail",
+            "relationship",
+          ],
+        },
+      },
+    }),
+  );
+  await directus.request(updateFlow(flow.id, { operation: read.id }));
+  console.log(`+ created "${RELEASED_FLOW_NAME}"`);
+}
+
 async function main() {
   const existing = await directus.request(readFlows());
   const existingNames = new Set(existing.map((f) => f.name));
 
   await ensureScoreFlow(existingNames);
   await ensureApprovedFlow(existingNames);
+  await ensureReleasedFlow(existingNames);
 
   for (const def of flows) {
     if (existingNames.has(def.name)) {

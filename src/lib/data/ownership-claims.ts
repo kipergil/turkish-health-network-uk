@@ -95,6 +95,23 @@ export async function updateOwnershipClaimStatus(
   );
 }
 
+/**
+ * The member steps back from a listing: an approved claim becomes
+ * `released`, a pending one `withdrawn`. A Directus Flow on this change
+ * emails the admin.
+ */
+export async function releaseOwnershipClaim(
+  id: string,
+  status: Extract<OwnershipClaimStatus, "released" | "withdrawn">,
+): Promise<void> {
+  await directus.request(
+    updateItem("ownership_claims", id, {
+      status,
+      releasedAt: new Date().toISOString(),
+    }),
+  );
+}
+
 /** The email a member signed up with, from the mirrored Clerk account. */
 export async function getAppUserEmail(
   userId: string,
