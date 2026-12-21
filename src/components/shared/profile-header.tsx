@@ -10,15 +10,14 @@ import type { NhsStatus } from "@/lib/constants/categories";
 import { LANGUAGE_LABELS, type LanguageCode } from "@/lib/constants/languages";
 import { formatRelativeTime } from "@/lib/format-relative-time";
 import type { LanguageCode as UiLanguageCode } from "@/lib/i18n/languages";
+import { FlagIcon, hasFlagIcon } from "@/components/shared/flag-icon";
 import { t } from "@/lib/i18n/messages";
 import type { ReviewSummary } from "@/lib/data/reviews";
 import type { OpeningHoursEntry } from "@/lib/schemas/common";
 
 // Flag per language for the profile chip row (languages are shown on detail
-// pages only, not on cards).
-const LANGUAGE_FLAGS: Record<LanguageCode, string> = {
-  en: "🇬🇧",
-  tr: "🇹🇷",
+// pages only, not on cards). English and Turkish are drawn by FlagIcon.
+const LANGUAGE_FLAGS: Partial<Record<LanguageCode, string>> = {
   ar: "🇸🇦",
   el: "🇬🇷",
   bg: "🇧🇬",
@@ -92,7 +91,11 @@ export function ProfileFacts({
                 className="gap-1"
                 title={LANGUAGE_LABELS[code]}
               >
-                <span aria-hidden="true">{LANGUAGE_FLAGS[code]}</span>
+                {hasFlagIcon(code) ? (
+                  <FlagIcon code={code} className="h-3 w-4" />
+                ) : (
+                  <span aria-hidden="true">{LANGUAGE_FLAGS[code]}</span>
+                )}
                 <span aria-hidden="true" className="uppercase">
                   {code}
                 </span>

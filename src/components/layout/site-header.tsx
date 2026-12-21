@@ -104,14 +104,14 @@ export async function SiteHeader() {
           />
         </nav>
 
-        <QuickSearchForm compact className="hidden md:flex md:w-48 lg:w-64" />
+        <QuickSearchForm compact className="hidden lg:flex lg:w-64" />
 
         <div className="flex items-center gap-1 sm:gap-2">
           <Button
             asChild
             variant="ghost"
             size="icon"
-            className="size-11 md:hidden"
+            className="size-11 lg:hidden"
           >
             <Link href="/search" aria-label={t("nav_search", currentLanguage)}>
               <Search className="size-5" aria-hidden="true" />

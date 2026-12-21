@@ -85,6 +85,18 @@ export const accessibilitySchema = z.object({
 export type Accessibility = z.infer<typeof accessibilitySchema>;
 
 /**
+ * The two score columns every listed collection carries in Directus.
+ * `profileScore` is written by the site (see lib/profile-score-sync.ts) so
+ * editors can see it; the site itself always recalculates rather than
+ * trusting the stored copy. `scoreOverride` is typed in by an editor to
+ * place a record by hand — it replaces the calculated score when ordering.
+ */
+export const scoreFieldsShape = {
+  profileScore: z.number().int().optional(),
+  scoreOverride: z.number().int().optional(),
+};
+
+/**
  * Fields shared by every top-level entity. Mirrors the columns every
  * Prisma model will carry once a database is introduced (id/timestamps),
  * so the JSON-first repositories below can be swapped for real queries
@@ -97,4 +109,5 @@ export const baseEntitySchema = z.object({
   featured: z.boolean().default(false),
   createdAt: z.iso.date(),
   updatedAt: z.iso.date(),
+  ...scoreFieldsShape,
 });

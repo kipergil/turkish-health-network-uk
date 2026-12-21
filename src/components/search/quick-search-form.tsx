@@ -10,9 +10,12 @@ import { cn } from "@/lib/utils";
 export function QuickSearchForm({
   className,
   compact = false,
+  prominent = false,
 }: {
   className?: string;
   compact?: boolean;
+  /** Taller field and button, for a page whose main job is searching. */
+  prominent?: boolean;
 }) {
   const router = useRouter();
   const [value, setValue] = useState("");
@@ -35,7 +38,10 @@ export function QuickSearchForm({
     >
       <div className="relative flex-1">
         <Search
-          className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+          className={cn(
+            "text-muted-foreground pointer-events-none absolute top-1/2 size-4 -translate-y-1/2",
+            prominent ? "left-4" : "left-3",
+          )}
           aria-hidden="true"
         />
         <Input
@@ -46,7 +52,12 @@ export function QuickSearchForm({
             compact ? "Search…" : "Search doctors, dentists, clinics…"
           }
           aria-label="Search the Turkish Health UK directory"
-          className={cn("pl-9", value.length > 0 && "pr-8")}
+          className={cn(
+            "pl-9",
+            prominent &&
+              "bg-card h-12 pl-11 text-base shadow-xs md:text-base pointer-coarse:h-12",
+            value.length > 0 && "pr-8",
+          )}
         />
         {value.length > 0 && (
           <button
@@ -64,7 +75,13 @@ export function QuickSearchForm({
           <Search className="size-4" aria-hidden="true" />
         </Button>
       ) : (
-        <Button type="submit">Search</Button>
+        <Button
+          type="submit"
+          size={prominent ? "lg" : "default"}
+          className={cn(prominent && "h-12 px-6 text-base")}
+        >
+          Search
+        </Button>
       )}
     </form>
   );

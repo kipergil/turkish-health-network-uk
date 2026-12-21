@@ -1,6 +1,7 @@
 /**
- * Idempotently creates the admin-notification email Flows this app needs on
- * a live Directus instance. Safe to re-run: skips any flow whose name
+ * Idempotently creates the Flows this app needs on a live Directus instance:
+ * the admin-notification emails, and the one that keeps each record's
+ * `profileScore` up to date. Safe to re-run: skips any flow whose name
  * already exists.
  *
  * Requires the instance's email transport to be configured (EMAIL_TRANSPORT=
@@ -111,9 +112,61 @@ const flows: FlowDef[] = [
   },
 ];
 
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.turkish-health-uk.xyz"
+).replace(/\/$/, "");
+const SCORE_FLOW_NAME = "Turkish Health UK — recalculate profile scores";
+
+/**
+ * The site owns the scoring rules (src/lib/profile-score.ts), so rather than
+ * repeat them inside Directus this flow just tells the site a record
+ * changed; the site recalculates and writes `profileScore` back.
+ */
+async function ensureScoreFlow(existingNames: Set<string | null>) {
+  if (existingNames.has(SCORE_FLOW_NAME)) {
+    console.log(`= "${SCORE_FLOW_NAME}" already exists, skipping`);
+    return;
+  }
+
+  const flow = await directus.request(
+    createFlow({
+      name: SCORE_FLOW_NAME,
+      icon: "leaderboard",
+      description:
+        "After a provider, organization or Turkey referral is created or edited, asks the site to recalculate every record's profileScore.",
+      status: "active",
+      trigger: "event",
+      accountability: "all",
+      options: {
+        type: "action",
+        scope: ["items.create", "items.update"],
+        collections: ["providers", "organizations", "turkey_referrals"],
+      },
+    }),
+  );
+  const operation = await directus.request(
+    createOperation({
+      name: "Ask the site to recalculate",
+      key: "recalculate_scores",
+      type: "request",
+      position_x: 19,
+      position_y: 1,
+      flow: flow.id,
+      options: {
+        method: "POST",
+        url: `${SITE_URL}/api/profile-scores/sync`,
+      },
+    }),
+  );
+  await directus.request(updateFlow(flow.id, { operation: operation.id }));
+  console.log(`+ created "${SCORE_FLOW_NAME}"`);
+}
+
 async function main() {
   const existing = await directus.request(readFlows());
   const existingNames = new Set(existing.map((f) => f.name));
+
+  await ensureScoreFlow(existingNames);
 
   for (const def of flows) {
     if (existingNames.has(def.name)) {

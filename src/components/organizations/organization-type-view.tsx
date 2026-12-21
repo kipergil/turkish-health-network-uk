@@ -28,6 +28,10 @@ import {
 import { getCurrentLanguage } from "@/lib/i18n/current-language";
 import { t } from "@/lib/i18n/messages";
 import { organizationListingFaqs } from "@/lib/listing-faqs";
+import {
+  organizationProfileScore,
+  sortByProfileScore,
+} from "@/lib/profile-score";
 import { itemListJsonLd } from "@/lib/seo/structured-data";
 
 const INTRO_DETAIL: Record<OrganizationType, string> = {
@@ -63,11 +67,10 @@ export async function OrganizationTypeView({
   );
 
   const filters = parseDirectoryFilters(searchParams);
-  const filtered = filterOrganizations(
-    organizations,
-    filters,
-    specialities,
-    insurances,
+  // The fullest profiles come first.
+  const filtered = sortByProfileScore(
+    filterOrganizations(organizations, filters, specialities, insurances),
+    organizationProfileScore,
   );
 
   const filteredIds = new Set(filtered.map((organization) => organization.id));

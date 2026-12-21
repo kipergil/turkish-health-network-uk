@@ -5,8 +5,8 @@
  * translation is missing for a given item/field, the English value is used.
  */
 export const SUPPORTED_LANGUAGES = [
-  { code: "en", label: "English", flag: "🇬🇧" },
-  { code: "tr", label: "Türkçe", flag: "🇹🇷" },
+  { code: "en", label: "English" },
+  { code: "tr", label: "Türkçe" },
 ] as const;
 
 export type LanguageCode = (typeof SUPPORTED_LANGUAGES)[number]["code"];
