@@ -12,12 +12,15 @@ import {
   PROVIDER_CATEGORY_ROUTES,
 } from "@/lib/constants/categories";
 import {
+  getAllSpecialities,
   getOrganizationForOwner,
   getOwnershipClaimById,
   getProviderForOwner,
+  getSpecialitiesByCategory,
 } from "@/lib/data";
 import { signInPath } from "@/lib/ownership";
 import { providerDisplayName } from "@/lib/profile-labels";
+import type { Speciality } from "@/lib/schemas";
 import { buildMetadata } from "@/lib/seo/page-metadata";
 
 export const metadata: Metadata = buildMetadata({
@@ -46,20 +49,30 @@ export default async function ManageListingPage({
   let name: string;
   let profilePath: string;
   let values: OwnerListingValues;
+  let specialityOptions: Speciality[];
   if (claim.subjectKind === "provider") {
     const current = await getProviderForOwner(claim.subjectId);
     if (!current) notFound();
     const { provider } = current;
     name = providerDisplayName(provider);
     profilePath = `/${PROVIDER_CATEGORY_ROUTES[provider.category]}/${provider.slug}`;
+    specialityOptions = await getSpecialitiesByCategory(provider.category);
     values = {
       kind: "provider",
-      photoUrl: provider.photoUrl,
+      title: provider.title,
+      name: provider.name,
+      imageUrl: provider.photoUrl || undefined,
       bio: provider.bio,
       bioTr: current.bioTr,
       qualifications: provider.qualifications,
       yearsOfExperience: provider.yearsOfExperience,
+      registrationBody: provider.registrationBody,
+      registrationNumber: provider.registrationNumber,
+      specialityIds: provider.specialityIds,
+      languagesSpoken: provider.languagesSpoken,
+      nhsStatus: provider.nhsStatus,
       contact: provider.contact,
+      verified: provider.verified,
     };
   } else {
     const current = await getOrganizationForOwner(claim.subjectId);
@@ -67,14 +80,20 @@ export default async function ManageListingPage({
     const { organization } = current;
     name = organization.name;
     profilePath = `/${ORGANIZATION_TYPE_ROUTES[organization.type]}/${organization.slug}`;
+    specialityOptions = await getAllSpecialities();
     values = {
       kind: "organization",
-      logoUrl: organization.images[0],
+      name: organization.name,
+      imageUrl: organization.images[0],
       description: organization.description,
       descriptionTr: current.descriptionTr,
       openingHours: organization.openingHours,
       googleMapsUrl: organization.googleMapsUrl,
+      specialityIds: organization.specialityIds,
+      languagesSpoken: organization.languagesSpoken,
+      nhsStatus: organization.nhsStatus,
       contact: organization.contact,
+      verified: organization.verified,
     };
   }
 
@@ -94,13 +113,19 @@ export default async function ManageListingPage({
         <Link href={profilePath} className="text-primary hover:underline">
           your listing
         </Link>{" "}
-        as soon as you save. To change your name, speciality, registration, NHS
-        status or address, use “Report an issue” on the listing and we&apos;ll
+        as soon as you save. To change the address, or to move the listing to a
+        different section, use “Report an issue” on the listing and we&apos;ll
         update it for you.
       </p>
 
       <div className="mt-6">
-        <OwnerListingForm claimId={claim.id} values={values} />
+        <OwnerListingForm
+          claimId={claim.id}
+          values={values}
+          specialityOptions={specialityOptions
+            .map((speciality) => ({ id: speciality.id, name: speciality.name }))
+            .sort((a, b) => a.name.localeCompare(b.name))}
+        />
       </div>
     </div>
   );

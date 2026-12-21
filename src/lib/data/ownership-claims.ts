@@ -66,6 +66,7 @@ export async function findActiveOwnershipClaim(
 export async function createOwnershipClaim(input: {
   subjectKind: FavoriteSubjectKind;
   subjectId: string;
+  subjectName: string;
   userId: string;
   relationship: OwnershipRelationship;
   contactEmail: string;

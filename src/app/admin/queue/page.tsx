@@ -102,9 +102,10 @@ export default async function AdminQueuePage() {
           Ownership claims ({ownershipClaims.length})
         </h2>
         <p className="text-muted-foreground mt-1 text-sm">
-          Approving lets the claimant edit the listing&apos;s photo,
-          description, contact details and opening hours straight away. To take
-          that back later, set the claim to “revoked” in Directus.
+          Approving lets the claimant edit the listing straight away — name,
+          photo, description, specialities, registration, contact details — and
+          emails them to say so. You get an email for each change they make. To
+          take access back later, set the claim to “revoked” in Directus.
         </p>
         {ownershipClaims.length === 0 ? (
           <div className="mt-3">
@@ -126,7 +127,9 @@ export default async function AdminQueuePage() {
                 <Card key={claim.id}>
                   <CardHeader>
                     <CardTitle className="flex flex-wrap items-center gap-2 text-base">
-                      {subjectNameById.get(claim.subjectId) ?? claim.subjectId}
+                      {subjectNameById.get(claim.subjectId) ??
+                        claim.subjectName ??
+                        claim.subjectId}
                       <Badge variant="outline">
                         {RELATIONSHIP_LABELS[claim.subjectKind][
                           claim.relationship

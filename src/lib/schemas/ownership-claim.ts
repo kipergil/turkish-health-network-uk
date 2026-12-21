@@ -31,6 +31,8 @@ export const ownershipClaimSchema = z.object({
   id: z.string().min(1),
   subjectKind: favoriteSubjectKindSchema,
   subjectId: z.string().min(1),
+  /** The listing's name when it was claimed, so emails and the queue can say what it is. */
+  subjectName: z.string().optional(),
   userId: z.string().min(1),
   relationship: ownershipRelationshipSchema,
   contactEmail: z.string().min(1),

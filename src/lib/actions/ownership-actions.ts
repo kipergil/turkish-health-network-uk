@@ -15,14 +15,19 @@ import {
   findActiveOwnershipClaim,
   getAllOrganizations,
   getAllProviders,
+  getAllSpecialities,
   getOrganizationForOwner,
   getOwnershipClaimById,
   getOwnershipClaimsByUser,
   getProviderForOwner,
+  getSpecialitiesByCategory,
+  OwnerEditError,
   saveOrganizationOwnerEdit,
   saveProviderOwnerEdit,
   updateOwnershipClaimStatus,
 } from "@/lib/data";
+import { SITE_URL } from "@/lib/constants/site";
+import { providerDisplayName } from "@/lib/profile-labels";
 import {
   formText,
   isValidPhone,
@@ -57,9 +62,18 @@ export async function submitOwnershipClaimAction(
   }
 
   const kind = favoriteSubjectKindSchema.parse(subjectKind);
-  const subjects =
-    kind === "provider" ? await getAllProviders() : await getAllOrganizations();
-  if (!subjects.some((subject) => subject.id === subjectId)) {
+  let subjectName: string | undefined;
+  if (kind === "provider") {
+    const provider = (await getAllProviders()).find(
+      (candidate) => candidate.id === subjectId,
+    );
+    subjectName = provider && providerDisplayName(provider);
+  } else {
+    subjectName = (await getAllOrganizations()).find(
+      (candidate) => candidate.id === subjectId,
+    )?.name;
+  }
+  if (!subjectName) {
     return { status: "error", message: "That listing no longer exists." };
   }
 
@@ -126,6 +140,7 @@ export async function submitOwnershipClaimAction(
   await createOwnershipClaim({
     subjectKind: kind,
     subjectId,
+    subjectName,
     userId,
     relationship: relationship.data,
     contactEmail,
@@ -180,27 +195,70 @@ export async function saveOwnedListingAction(
   }
 
   let profilePath: string;
-  if (claim.subjectKind === "provider") {
-    const current = await getProviderForOwner(claim.subjectId);
-    if (!current) {
-      return { status: "error", message: "That listing no longer exists." };
+  let verifiedRemoved: boolean;
+  try {
+    if (claim.subjectKind === "provider") {
+      const current = await getProviderForOwner(claim.subjectId);
+      if (!current) {
+        return { status: "error", message: "That listing no longer exists." };
+      }
+      const specialities = await getSpecialitiesByCategory(
+        current.provider.category,
+      );
+      const parsed = parseProviderOwnerForm(formData, {
+        allowedSpecialityIds: new Set(specialities.map((item) => item.id)),
+      });
+      if (!parsed.ok) return { status: "error", message: parsed.message };
+      profilePath = `/${PROVIDER_CATEGORY_ROUTES[current.provider.category]}/${current.provider.slug}`;
+      ({ verifiedRemoved } = await saveProviderOwnerEdit(
+        current.provider,
+        current.bioTr,
+        parsed.value,
+        {
+          claim,
+          profileUrl: `${SITE_URL}${profilePath}`,
+          specialityNames: new Map(
+            specialities.map((item) => [item.id, item.name]),
+          ),
+        },
+      ));
+    } else {
+      const current = await getOrganizationForOwner(claim.subjectId);
+      if (!current) {
+        return { status: "error", message: "That listing no longer exists." };
+      }
+      const specialities = await getAllSpecialities();
+      const parsed = parseOrganizationOwnerForm(formData, {
+        allowedSpecialityIds: new Set(specialities.map((item) => item.id)),
+      });
+      if (!parsed.ok) return { status: "error", message: parsed.message };
+      profilePath = `/${ORGANIZATION_TYPE_ROUTES[current.organization.type]}/${current.organization.slug}`;
+      ({ verifiedRemoved } = await saveOrganizationOwnerEdit(
+        current.organization,
+        current.descriptionTr,
+        parsed.value,
+        {
+          claim,
+          profileUrl: `${SITE_URL}${profilePath}`,
+          specialityNames: new Map(
+            specialities.map((item) => [item.id, item.name]),
+          ),
+        },
+      ));
     }
-    const parsed = parseProviderOwnerForm(formData);
-    if (!parsed.ok) return { status: "error", message: parsed.message };
-    await saveProviderOwnerEdit(current.provider, parsed.value);
-    profilePath = `/${PROVIDER_CATEGORY_ROUTES[current.provider.category]}/${current.provider.slug}`;
-  } else {
-    const current = await getOrganizationForOwner(claim.subjectId);
-    if (!current) {
-      return { status: "error", message: "That listing no longer exists." };
+  } catch (error) {
+    if (error instanceof OwnerEditError) {
+      return { status: "error", message: error.message };
     }
-    const parsed = parseOrganizationOwnerForm(formData);
-    if (!parsed.ok) return { status: "error", message: parsed.message };
-    await saveOrganizationOwnerEdit(current.organization, parsed.value);
-    profilePath = `/${ORGANIZATION_TYPE_ROUTES[current.organization.type]}/${current.organization.slug}`;
+    throw error;
   }
 
   revalidatePath(profilePath);
   revalidatePath(`/my-listings/${claimId}`);
-  return { status: "success", message: "Saved. Your listing is up to date." };
+  return {
+    status: "success",
+    message: verifiedRemoved
+      ? "Saved. Because the name or registration changed, the Verified mark is off until we've checked the new details."
+      : "Saved. Your listing is up to date.",
+  };
 }

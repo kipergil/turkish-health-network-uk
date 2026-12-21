@@ -70,10 +70,10 @@ export default async function ClaimListingPage({
         Claim {name}
       </h1>
       <p className="text-muted-foreground mt-2">
-        Once we&apos;ve confirmed the listing is yours, you can change its
-        photo, description, contact details and opening hours yourself. We check
-        every claim by hand, so it can take a few days. What you send here is
-        only seen by our team.
+        Once we&apos;ve confirmed the listing is yours, you can keep it up to
+        date yourself: name, photo, description, specialities, contact details
+        and more. We check every claim by hand, so it can take a few days. What
+        you send here is only seen by our team.
       </p>
 
       <div className="mt-6">

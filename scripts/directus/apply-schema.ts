@@ -621,6 +621,9 @@ const collections: CollectionDef[] = [
         required: true,
         note: "The id of the provider or organization being claimed.",
       }),
+      field("subjectName", "string", {
+        note: "The listing's name when it was claimed.",
+      }),
       field("userId", "string", {
         required: true,
         note: "Clerk user id of the claimant (see app_users).",
@@ -642,6 +645,38 @@ const collections: CollectionDef[] = [
       }),
       field("createdAt", "timestamp", { required: true }),
       field("reviewedAt", "timestamp"),
+    ],
+  },
+  {
+    collection: "owner_edits",
+    note: "A change an owner saved to their own listing. Written by the site; a Flow emails each one to the admin.",
+    fields: [
+      uuidPk(),
+      field("subjectName", "string", { required: true }),
+      field("subjectKind", "string", {
+        required: true,
+        choices: subjectKindChoices,
+      }),
+      field("subjectId", "string", { required: true }),
+      field("profileUrl", "string", { required: true }),
+      field("ownerEmail", "string", { required: true }),
+      field("userId", "string", {
+        required: true,
+        note: "Clerk user id of the owner.",
+      }),
+      field("claimId", "string", {
+        required: true,
+        note: "The ownership_claims item that allowed this edit.",
+      }),
+      field("summary", "text", {
+        required: true,
+        interface: "input-rich-text-html",
+        note: "What changed (old → new), as HTML built by the site.",
+      }),
+      field("verifiedRemoved", "boolean", {
+        note: "True when this edit changed the name or registration, which takes the Verified mark off the listing.",
+      }),
+      field("createdAt", "timestamp", { required: true }),
     ],
   },
 ];

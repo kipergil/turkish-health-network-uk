@@ -66,8 +66,8 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
           <strong>When you claim a listing.</strong> If you ask to manage your
           own listing, we keep the contact email, phone number and note you give
           us to confirm it is yours. Only our team sees these; they are not
-          published. The details you then enter for the listing itself are
-          published on it.
+          published. The details and photo you then add to the listing itself
+          are published on it, and we keep a record of the changes you make.
         </p>
       </>
     ),

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, type ReactNode } from "react";
+import { ImageUploadField } from "@/components/ownership/image-upload-field";
 import { OpeningHoursEditor } from "@/components/ownership/opening-hours-editor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,30 +9,57 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { ActionState } from "@/lib/actions/member-actions";
 import { saveOwnedListingAction } from "@/lib/actions/ownership-actions";
+import {
+  NHS_STATUSES,
+  NHS_STATUS_LABELS,
+  REGISTRATION_BODIES,
+  type NhsStatus,
+  type RegistrationBody,
+} from "@/lib/constants/categories";
+import {
+  LANGUAGE_CODES,
+  LANGUAGE_LABELS,
+  type LanguageCode,
+} from "@/lib/constants/languages";
 import { OWNER_LIMITS } from "@/lib/owner-edit";
 import type { ContactInfo, OpeningHoursEntry } from "@/lib/schemas/common";
 
 const INITIAL_STATE: ActionState = { status: "idle" };
 
 /** What the form starts from; the two kinds of listing share most fields. */
-export type OwnerListingValues = { contact: ContactInfo } & (
+export type OwnerListingValues = {
+  name: string;
+  imageUrl?: string;
+  nhsStatus: NhsStatus;
+  languagesSpoken: LanguageCode[];
+  specialityIds: string[];
+  contact: ContactInfo;
+  /** Whether the listing carries the Verified mark right now. */
+  verified: boolean;
+} & (
   | {
       kind: "provider";
-      photoUrl?: string;
+      title: string;
       bio: string;
       bioTr?: string;
       qualifications: string[];
       yearsOfExperience?: number;
+      registrationBody?: RegistrationBody;
+      registrationNumber?: string;
     }
   | {
       kind: "organization";
-      logoUrl?: string;
       description: string;
       descriptionTr?: string;
       openingHours: OpeningHoursEntry[];
       googleMapsUrl?: string;
     }
 );
+
+const CHOICE_CLASS =
+  "border-border has-checked:border-primary has-checked:bg-primary/5 flex min-h-10 cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-1.5 text-sm";
+const SELECT_CLASS =
+  "border-input bg-background focus-visible:ring-ring/50 h-10 w-full rounded-lg border px-2.5 text-sm focus-visible:ring-3 focus-visible:outline-none";
 
 function Field({
   id,
@@ -69,9 +97,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function OwnerListingForm({
   claimId,
   values,
+  specialityOptions,
 }: {
   claimId: string;
   values: OwnerListingValues;
+  /** The specialities this kind of listing may carry. */
+  specialityOptions: { id: string; name: string }[];
 }) {
   const [state, formAction, isPending] = useActionState(
     saveOwnedListingAction.bind(null, claimId),
@@ -86,28 +117,58 @@ export function OwnerListingForm({
         en: values.description,
         tr: values.descriptionTr,
       };
-  const image = isProvider
-    ? { name: "photoUrl", label: "Photo link", value: values.photoUrl }
-    : { name: "logoUrl", label: "Logo link", value: values.logoUrl };
-
   return (
     <form action={formAction} className="space-y-5">
       <Section title={isProvider ? "About you" : "About the practice"}>
-        <Field
-          id="owner-image"
-          label={image.label}
-          hint="The web address of an image that is already online, starting with https:// — for example the one on your own website."
-        >
-          <Input
-            id="owner-image"
-            name={image.name}
-            type="url"
-            inputMode="url"
-            defaultValue={image.value}
-            placeholder="https://"
-            aria-describedby="owner-image-hint"
-          />
-        </Field>
+        <ImageUploadField
+          label={isProvider ? "Photo" : "Logo"}
+          currentUrl={values.imageUrl}
+          shape={isProvider ? "portrait" : "logo"}
+        />
+        {values.kind === "provider" ? (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+            <Field id="owner-title" label="Title">
+              <Input
+                id="owner-title"
+                name="title"
+                required
+                maxLength={OWNER_LIMITS.title}
+                defaultValue={values.title}
+                placeholder="Dr"
+              />
+            </Field>
+            <div className="sm:col-span-3">
+              <Field id="owner-name" label="Name">
+                <Input
+                  id="owner-name"
+                  name="name"
+                  required
+                  maxLength={OWNER_LIMITS.name}
+                  autoComplete="name"
+                  defaultValue={values.name}
+                />
+              </Field>
+            </div>
+          </div>
+        ) : (
+          <Field id="owner-name" label="Name of the practice">
+            <Input
+              id="owner-name"
+              name="name"
+              required
+              maxLength={OWNER_LIMITS.name}
+              autoComplete="organization"
+              defaultValue={values.name}
+            />
+          </Field>
+        )}
+        {values.verified ? (
+          <p className="text-muted-foreground text-sm">
+            {isProvider
+              ? "Changing your name or registration number takes the Verified mark off your listing until we've checked the new details."
+              : "Changing the name takes the Verified mark off the listing until we've checked it."}
+          </p>
+        ) : null}
         <Field id="owner-text-en" label={`English ${text.label}`}>
           <Textarea
             id="owner-text-en"
@@ -159,6 +220,94 @@ export function OwnerListingForm({
                 min={0}
                 max={OWNER_LIMITS.years}
                 defaultValue={values.yearsOfExperience}
+              />
+            </Field>
+          </div>
+        ) : null}
+      </Section>
+
+      <Section title={isProvider ? "Your practice" : "Services"}>
+        {specialityOptions.length > 0 ? (
+          <fieldset>
+            <legend className="text-sm font-medium">Specialities</legend>
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {specialityOptions.map((option) => (
+                <label key={option.id} className={CHOICE_CLASS}>
+                  <input
+                    type="checkbox"
+                    name="specialityIds"
+                    value={option.id}
+                    defaultChecked={values.specialityIds.includes(option.id)}
+                    className="accent-primary size-4 shrink-0"
+                  />
+                  {option.name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ) : null}
+
+        <fieldset>
+          <legend className="text-sm font-medium">
+            {isProvider ? "Patients you see" : "Patients seen"}
+          </legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {NHS_STATUSES.map((status) => (
+              <label key={status} className={CHOICE_CLASS}>
+                <input
+                  type="radio"
+                  name="nhsStatus"
+                  value={status}
+                  defaultChecked={values.nhsStatus === status}
+                  className="accent-primary size-4"
+                />
+                {NHS_STATUS_LABELS[status]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="text-sm font-medium">Languages spoken</legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {LANGUAGE_CODES.map((code) => (
+              <label key={code} className={CHOICE_CLASS}>
+                <input
+                  type="checkbox"
+                  name="languages"
+                  value={code}
+                  defaultChecked={values.languagesSpoken.includes(code)}
+                  className="accent-primary size-4"
+                />
+                {LANGUAGE_LABELS[code]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        {values.kind === "provider" ? (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field id="owner-register" label="Professional register">
+              <select
+                id="owner-register"
+                name="registrationBody"
+                defaultValue={values.registrationBody ?? ""}
+                className={SELECT_CLASS}
+              >
+                <option value="">Not registered / not listed</option>
+                {REGISTRATION_BODIES.map((body) => (
+                  <option key={body} value={body}>
+                    {body}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field id="owner-registration" label="Registration number">
+              <Input
+                id="owner-registration"
+                name="registrationNumber"
+                maxLength={30}
+                defaultValue={values.registrationNumber}
               />
             </Field>
           </div>
