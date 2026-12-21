@@ -35,6 +35,8 @@ export const CLAIM_STATUS_LABELS: Record<OwnershipClaimStatus, string> = {
   approved: "Approved",
   rejected: "Not approved",
   revoked: "Access removed",
+  released: "Given up",
+  withdrawn: "Withdrawn",
 };
 
 export function claimPath(

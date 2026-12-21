@@ -22,6 +22,7 @@ import {
   getProviderForOwner,
   getSpecialitiesByCategory,
   OwnerEditError,
+  releaseOwnershipClaim,
   saveOrganizationOwnerEdit,
   saveProviderOwnerEdit,
   updateOwnershipClaimStatus,
@@ -168,6 +169,43 @@ export async function moderateOwnershipClaimAction(
   );
   revalidatePath("/admin/queue");
   revalidatePath("/my-listings");
+}
+
+/**
+ * A member gives up a listing they manage, or withdraws a claim that is
+ * still waiting. Only their own claim, and only one that is live: there is
+ * nothing to give up on a claim that was rejected, revoked or already
+ * released. Editing stops with the very next save, since every save checks
+ * that the claim is still approved.
+ */
+export async function releaseOwnershipClaimAction(
+  claimId: string,
+): Promise<ActionState> {
+  const { userId } = await auth();
+  if (!userId) {
+    return { status: "error", message: "Sign in to manage your listings." };
+  }
+
+  const claim = await getOwnershipClaimById(claimId);
+  if (
+    !claim ||
+    claim.userId !== userId ||
+    (claim.status !== "approved" && claim.status !== "pending")
+  ) {
+    return {
+      status: "error",
+      message: "This claim can't be changed any more.",
+    };
+  }
+
+  await releaseOwnershipClaim(
+    claimId,
+    claim.status === "approved" ? "released" : "withdrawn",
+  );
+
+  revalidatePath("/my-listings");
+  revalidatePath("/admin/queue");
+  redirect("/my-listings");
 }
 
 /**
