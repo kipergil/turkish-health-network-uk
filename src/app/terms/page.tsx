@@ -11,7 +11,7 @@ export const metadata: Metadata = buildMetadata({
   path: "/terms",
 });
 
-const LAST_UPDATED = "18 December 2026";
+const LAST_UPDATED = "28 December 2026";
 
 const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
   {
@@ -165,10 +165,15 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
         <p>
           Sign-in is provided by Clerk. We keep a minimal copy of your account
           details (for example your name and email address) so that your
-          favourites, reviews and suggestions can be linked to you. We use Umami
-          for anonymous page-view statistics, which does not send user content,
-          names or search terms. Our feedback widget only sends what you type
-          into it. We do not sell your personal data.
+          favourites, reviews and suggestions can be linked to you. Our
+          feedback widget only sends what you type into it. We do not sell your
+          personal data.
+        </p>
+        <p>
+          We count page visits <strong>anonymously</strong> with Umami, an
+          analytics tool we run on our own server. It uses no cookies and does
+          not receive your name, your account or your search terms. The{" "}
+          <Link href="/privacy">Privacy Policy</Link> explains what it records.
         </p>
         <p>
           You can ask us to correct or delete your data, or to change or remove

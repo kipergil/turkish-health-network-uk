@@ -4,7 +4,7 @@ import { PageBreadcrumbs } from "@/components/shared/page-breadcrumbs";
 import { SITE_NAME } from "@/lib/constants/site";
 import { buildMetadata } from "@/lib/seo/page-metadata";
 
-const LAST_UPDATED = "20 December 2026";
+const LAST_UPDATED = "28 December 2026";
 
 export const metadata: Metadata = buildMetadata({
   title: "Privacy Policy",
@@ -39,10 +39,15 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
     body: (
       <>
         <p>
-          <strong>When you browse.</strong> We count page views with Umami, a
-          privacy-focused analytics tool. It does not use cookies, does not
-          build a profile of you and does not receive names, search terms or
-          anything you type. Our hosting provider keeps standard server logs
+          <strong>When you browse.</strong> We count page visits
+          anonymously with Umami, a privacy-focused analytics tool we run on our
+          own server. It records the page address, the site you came from, your
+          browser, device type, language and approximate location (such as
+          country and city). Your IP address is used at that moment to estimate
+          the location and to avoid counting a visit twice; it is not saved in
+          the statistics. Umami does not use cookies, does not build a profile
+          of you and does not receive names, search terms or anything you type.
+          Our hosting provider keeps standard server logs
           (such as IP address and time of request) for security and reliability.
         </p>
         <p>
@@ -130,7 +135,10 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
             favourites, reviews, suggestions and feedback.
           </li>
           <li>Vercel, which hosts the website.</li>
-          <li>Umami, for cookie-free page-view statistics.</li>
+          <li>
+            Umami, run by us on a rented server, for anonymous, cookie-free
+            page-visit statistics.
+          </li>
         </ul>
         <p>
           Some of these providers may process data outside the UK. Where they
