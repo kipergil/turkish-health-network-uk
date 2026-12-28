@@ -28,6 +28,7 @@ import {
 } from "@/lib/actions/member-actions";
 import { DEFAULT_LANGUAGE, type LanguageCode } from "@/lib/i18n/languages";
 import { t } from "@/lib/i18n/messages";
+import { track } from "@/lib/track";
 import type { FavoriteSubjectKind } from "@/lib/schemas";
 
 const INITIAL_STATE: ActionState = { status: "idle" };
@@ -55,6 +56,7 @@ export function ChangeRequestDialog({
 
   useEffect(() => {
     if (state.status !== "success") return;
+    track("issue_report");
     const timeout = setTimeout(() => setOpen(false), 1800);
     return () => clearTimeout(timeout);
   }, [state.status]);

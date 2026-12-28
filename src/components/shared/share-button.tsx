@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { DEFAULT_LANGUAGE, type LanguageCode } from "@/lib/i18n/languages";
 import { t } from "@/lib/i18n/messages";
+import { track } from "@/lib/track";
 
 /** Everything the share sheet needs, assembled on the server per listing. */
 export interface ShareData {
@@ -73,6 +74,7 @@ export function ShareButton({
     try {
       await navigator.clipboard.writeText(plain);
       setCopied(true);
+      track("share", { method: "copy" });
       setTimeout(() => setCopied(false), 2000);
     } catch {
       // Clipboard access denied — no further fallback.
@@ -80,6 +82,7 @@ export function ShareButton({
   }
 
   async function nativeShare() {
+    track("share", { method: "share_sheet" });
     const payload: ShareData & { text: string } = { ...data, text: plain };
     try {
       let files: File[] | undefined;
@@ -166,6 +169,7 @@ export function ShareButton({
           <Button asChild className="h-11 sm:h-10">
             <a
               href={`https://wa.me/?text=${encodeURIComponent(whatsapp)}`}
+              onClick={() => track("share", { method: "whatsapp" })}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -176,6 +180,7 @@ export function ShareButton({
           <Button asChild variant="outline" className="h-11 sm:h-10">
             <a
               href={`mailto:?subject=${encodeURIComponent(data.title)}&body=${encodeURIComponent(plain)}`}
+              onClick={() => track("share", { method: "email" })}
             >
               <Mail className="size-4" aria-hidden="true" />
               {t("share_email", language)}

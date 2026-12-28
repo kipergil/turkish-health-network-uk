@@ -6,6 +6,7 @@ import "./globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ScrollToTop } from "@/components/layout/scroll-to-top";
 import { SiteHeader } from "@/components/layout/site-header";
+import { ActionCounter } from "@/components/analytics/action-counter";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { getCurrentLanguage } from "@/lib/i18n/current-language";
 import {
@@ -79,8 +80,8 @@ export default async function RootLayout({
       >
         <head>
           {/*
-            Umami: page views only, no user content/names/search terms
-            sent. A plain native <script> in a literal <head> element —
+            Umami: page views and anonymous counts of key actions (see
+            lib/track.ts), no user content/names/search terms sent. A plain native <script> in a literal <head> element —
             Next.js merges this into the document's <head> on every
             page — rather than next/script, whose App Router strategies
             inject via a client-side `__next_s` bootstrap instead of a
@@ -134,6 +135,7 @@ export default async function RootLayout({
           >
             Skip to content
           </a>
+          <ActionCounter />
           <TooltipProvider>
             <ScrollToTop />
             <SiteHeader />

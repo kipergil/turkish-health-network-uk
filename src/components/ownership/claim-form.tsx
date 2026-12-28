@@ -9,6 +9,7 @@ import type { ActionState } from "@/lib/actions/member-actions";
 import { submitOwnershipClaimAction } from "@/lib/actions/ownership-actions";
 import { RELATIONSHIPS_BY_KIND, RELATIONSHIP_LABELS } from "@/lib/ownership";
 import type { FavoriteSubjectKind } from "@/lib/schemas";
+import { track } from "@/lib/track";
 
 const INITIAL_STATE: ActionState = { status: "idle" };
 
@@ -28,7 +29,11 @@ export function ClaimForm({
   const relationships = RELATIONSHIPS_BY_KIND[subjectKind];
 
   return (
-    <form action={formAction} className="space-y-5">
+    <form
+      action={formAction}
+      onSubmit={() => track("claim_submit")}
+      className="space-y-5"
+    >
       <fieldset>
         <legend className="text-sm font-medium">
           How are you connected to this listing?

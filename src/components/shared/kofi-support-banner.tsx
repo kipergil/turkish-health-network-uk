@@ -35,7 +35,12 @@ export function KofiSupportBanner() {
           size="lg"
           className="mt-6 bg-[#FF5E5B] text-white hover:bg-[#FF5E5B]/90"
         >
-          <a href={KOFI_URL} target="_blank" rel="noopener noreferrer">
+          <a
+            href={KOFI_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="kofi_click"
+          >
             <Coffee aria-hidden="true" />
             Support on Ko-fi
           </a>

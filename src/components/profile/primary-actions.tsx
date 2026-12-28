@@ -26,7 +26,7 @@ export function PrimaryActions({
     <>
       {phone ? (
         <Button asChild size="lg">
-          <a href={telHref(phone)}>
+          <a href={telHref(phone)} data-track="call_click">
             <Phone aria-hidden="true" />
             {t("contact_call", language)}{" "}
             <span className="tabular-nums">{displayPhone(phone)}</span>
@@ -37,6 +37,7 @@ export function PrimaryActions({
         <Button asChild variant="outline" size="lg">
           <a
             href={googleMapsDirectionsUrl(geo)}
+            data-track="directions_click"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -47,7 +48,12 @@ export function PrimaryActions({
       ) : null}
       {website ? (
         <Button asChild variant="outline" size="lg">
-          <a href={website} target="_blank" rel="noopener noreferrer">
+          <a
+            href={website}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="website_click"
+          >
             <Globe aria-hidden="true" />
             {t("contact_website", language)}
           </a>
