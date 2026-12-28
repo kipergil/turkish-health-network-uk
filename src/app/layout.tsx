@@ -88,9 +88,9 @@ export default async function RootLayout({
             literal tag in the server-rendered HTML.
           */}
           <script
-            defer
-            src="https://cloud.umami.is/script.js"
-            data-website-id="1d35ea48-555f-4cbd-9ba6-283cf74f6d01"
+            async
+            src="https://umami-kips-u25134.vm.elestio.app/script.js"
+            data-website-id="10145c88-2797-4891-96de-e4e0e3b89bac"
             data-domains="www.turkish-health-uk.xyz,turkish-health-uk.xyz"
           />
           {/*
