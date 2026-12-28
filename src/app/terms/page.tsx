@@ -165,14 +165,14 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
         <p>
           Sign-in is provided by Clerk. We keep a minimal copy of your account
           details (for example your name and email address) so that your
-          favourites, reviews and suggestions can be linked to you. Our
-          feedback widget only sends what you type into it. We do not sell your
-          personal data.
+          favourites, reviews and suggestions can be linked to you. Our feedback
+          widget only sends what you type into it. We do not sell your personal
+          data.
         </p>
         <p>
-          We count page visits <strong>anonymously</strong> with Umami, an
-          analytics tool we run on our own server. It uses no cookies and does
-          not receive your name, your account or your search terms. The{" "}
+          We count page visits and key actions <strong>anonymously</strong> with
+          Umami, an analytics tool we run on our own server. It uses no cookies
+          and does not receive your name, your account or your search terms. The{" "}
           <Link href="/privacy">Privacy Policy</Link> explains what it records.
         </p>
         <p>

@@ -39,15 +39,17 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
     body: (
       <>
         <p>
-          <strong>When you browse.</strong> We count page visits
+          <strong>When you browse.</strong> We count page visits and key actions
           anonymously with Umami, a privacy-focused analytics tool we run on our
           own server. It records the page address, the site you came from, your
           browser, device type, language and approximate location (such as
           country and city). Your IP address is used at that moment to estimate
           the location and to avoid counting a visit twice; it is not saved in
           the statistics. Umami does not use cookies, does not build a profile
-          of you and does not receive names, search terms or anything you type.
-          Our hosting provider keeps standard server logs
+          of you and does not receive your name, search terms or anything you
+          type. Key actions are things like opening a phone number, saving a
+          listing or sending a review: we record that it happened and on which
+          page, not who did it. Our hosting provider keeps standard server logs
           (such as IP address and time of request) for security and reliability.
         </p>
         <p>
@@ -137,7 +139,7 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
           <li>Vercel, which hosts the website.</li>
           <li>
             Umami, run by us on a rented server, for anonymous, cookie-free
-            page-visit statistics.
+            statistics on page visits and key actions.
           </li>
         </ul>
         <p>
@@ -157,7 +159,8 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
         Account data is kept while your account exists. Favourites, reviews and
         suggestions are kept until you delete them or ask us to. Feedback
         messages are kept for as long as they are needed to act on them.
-        Anonymous page-view statistics are kept in aggregate.
+        Anonymous statistics are kept without a fixed end date, as they do not
+        identify you.
       </p>
     ),
   },
