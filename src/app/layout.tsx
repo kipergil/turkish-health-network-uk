@@ -91,6 +91,7 @@ export default async function RootLayout({
             src="https://umami-kips-u25134.vm.elestio.app/script.js"
             data-website-id="10145c88-2797-4891-96de-e4e0e3b89bac"
             data-domains="www.turkish-health-uk.xyz,turkish-health-uk.xyz"
+            data-exclude-search="true"
           />
           {/*
             Feedback widget. Same literal-<head>-script approach as Umami
