@@ -27,16 +27,20 @@ function SecondaryLink({
   icon: Icon,
   label,
   external = true,
+  event,
 }: {
   href: string;
   icon: LucideIcon;
   label: string;
   external?: boolean;
+  /** Umami event counted when it is opened. */
+  event: string;
 }) {
   return (
     <li>
       <a
         href={href}
+        data-track={event}
         target={external ? "_blank" : undefined}
         rel={external ? "noopener noreferrer" : undefined}
         className="hover:text-primary focus-visible:ring-ring/50 flex min-h-9 items-center gap-2 rounded-sm text-sm font-medium focus-visible:ring-3 focus-visible:outline-none"
@@ -84,7 +88,11 @@ export function ContactCard({
       <CardContent className="space-y-4">
         {contact.phone ? (
           <p className="text-lg font-semibold tabular-nums">
-            <a href={telHref(contact.phone)} className="hover:underline">
+            <a
+              href={telHref(contact.phone)}
+              className="hover:underline"
+              data-track="call_click"
+            >
               {displayPhone(contact.phone)}
             </a>
           </p>
@@ -107,7 +115,7 @@ export function ContactCard({
         <div className="flex flex-col gap-2">
           {contact.phone ? (
             <Button asChild>
-              <a href={telHref(contact.phone)}>
+              <a href={telHref(contact.phone)} data-track="call_click">
                 <Phone aria-hidden="true" />
                 {t("contact_call", language)}
               </a>
@@ -117,6 +125,7 @@ export function ContactCard({
             <Button asChild variant="outline">
               <a
                 href={googleMapsDirectionsUrl(location.geo)}
+                data-track="directions_click"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -130,6 +139,7 @@ export function ContactCard({
           {contact.website ? (
             <SecondaryLink
               href={contact.website}
+              event="website_click"
               icon={Globe}
               label={t("contact_website", language)}
             />
@@ -137,6 +147,7 @@ export function ContactCard({
           {contact.email ? (
             <SecondaryLink
               href={`mailto:${contact.email}`}
+              event="email_click"
               icon={Mail}
               label={contact.email}
               external={false}
@@ -145,6 +156,7 @@ export function ContactCard({
           {contact.instagram ? (
             <SecondaryLink
               href={contact.instagram}
+              event="instagram_click"
               icon={AtSign}
               label={t("contact_instagram", language)}
             />
@@ -152,12 +164,14 @@ export function ContactCard({
           {location ? (
             <SecondaryLink
               href={googleMapsPlaceUrl(location.placeQuery)}
+              event="map_click"
               icon={MapPin}
               label={t("view_on_google_maps", language)}
             />
           ) : null}
           <SecondaryLink
             href={googleSearchUrl(googleSearchQuery)}
+            event="google_search_click"
             icon={Search}
             label={t("search_on_google", language)}
           />

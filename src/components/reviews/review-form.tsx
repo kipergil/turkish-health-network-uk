@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useUser, useClerk } from "@clerk/nextjs";
 import { Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { track } from "@/lib/track";
 import { cn } from "@/lib/utils";
 import {
   submitReviewAction,
@@ -30,6 +31,10 @@ export function ReviewForm({
     submitReviewAction.bind(null, subjectKind, subjectId, profilePath),
     INITIAL_STATE,
   );
+
+  useEffect(() => {
+    if (state.status === "success") track("review_submit");
+  }, [state]);
 
   if (!isLoaded) return null;
 

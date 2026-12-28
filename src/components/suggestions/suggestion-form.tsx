@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +16,7 @@ import {
   submitListingSuggestionAction,
   type ActionState,
 } from "@/lib/actions/member-actions";
+import { track } from "@/lib/track";
 
 const INITIAL_STATE: ActionState = { status: "idle" };
 
@@ -24,6 +25,10 @@ export function SuggestionForm() {
     submitListingSuggestionAction,
     INITIAL_STATE,
   );
+
+  useEffect(() => {
+    if (state.status === "success") track("suggestion_submit");
+  }, [state]);
 
   if (state.status === "success") {
     return (

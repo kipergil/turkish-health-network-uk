@@ -60,6 +60,7 @@ export function PracticeLocations({
                 <p className="mt-1 text-sm tabular-nums">
                   <a
                     href={telHref(organization.contact.phone)}
+                    data-track="call_click"
                     className="hover:underline"
                   >
                     {displayPhone(organization.contact.phone)}

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { track } from "@/lib/track";
 import { cn } from "@/lib/utils";
 
 export function QuickSearchForm({
@@ -26,6 +27,7 @@ export function QuickSearchForm({
       onSubmit={(event) => {
         event.preventDefault();
         const query = value.trim();
+        track("search");
         router.push(
           query ? `/search?q=${encodeURIComponent(query)}` : "/search",
         );

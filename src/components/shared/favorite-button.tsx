@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useUser, useClerk } from "@clerk/nextjs";
 import { Heart, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { track } from "@/lib/track";
 import { cn } from "@/lib/utils";
 import { toggleFavoriteAction } from "@/lib/actions/member-actions";
 import { t } from "@/lib/i18n/messages";
@@ -44,6 +45,8 @@ export function FavoriteButton({
       );
       if (result.status === "error") {
         setFavorited(favorited);
+      } else {
+        track(next ? "favorite_add" : "favorite_remove");
       }
     });
   }

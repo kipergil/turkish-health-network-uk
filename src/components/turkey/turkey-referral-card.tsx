@@ -84,6 +84,7 @@ export async function TurkeyReferralCard({
               >
                 <a
                   href={referral.website}
+                  data-track="website_click"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -101,6 +102,7 @@ export async function TurkeyReferralCard({
               >
                 <a
                   href={referral.instagram}
+                  data-track="instagram_click"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
